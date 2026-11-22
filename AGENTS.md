@@ -8,11 +8,14 @@ OBS. It is not a slide editor.
 
 - **Phase 1 (Foundation): done.** Window, 16:9 stage, sidebar, two-level
   navigation, fullscreen, themes, logo, shortcuts panel, click-to-advance.
+- **Phase 3 (presentation): done.** SVG scenes (sanitised, theme-aware),
+  step-state animation (hide/show, opacity, translate, scale, rotate,
+  highlight, waypoint motion), image and video blocks, `split`/`stack`
+  layouts, `R` replay, `Space` play/pause.
 - **Phase 2 (packages): done.** `.nwlesson` loading (dialog, menu,
   drag-and-drop, Finder, recent), archive validation and extraction in Rust,
   the `nwlesson://` asset protocol, and the `nwlesson` CLI
   (init/validate/pack).
-- Phase 3 (presentation): SVG scenes, declarative animation, images, video.
 - Phase 4 (annotation): drawing layer, `I` / `Esc` / `C`.
 - Phase 5 (testing and packaging).
 
@@ -50,7 +53,10 @@ Run `npm test` and `npm run typecheck` before you finish any change.
 | `tools/` | `nwlesson` CLI (runs on Node with type stripping; no build step). |
 | `templates/lessons-repo/` | Starter files for a separate lessons repository. |
 | `src/navigation/` | Pure navigation reducer, key mapping, and the keyboard hook. |
-| `src/presentation/` | Stage geometry and fit, and step rendering. |
+| `src/presentation/` | Stage geometry and fit, step rendering, SceneView, VideoView. |
+| `src/scene/` | `svgScan` (author lint, shared with the CLI), `sanitizeSvg` (security boundary), `sceneState` (pure state and animation planning), `applyScene` (DOM). |
+| `src/lesson/prepareLesson.ts` | Opening pipeline: manifest, file references, scenes. |
+| `scripts/make-sample-scenes.mjs` | Generates the sample lesson's SVGs. |
 | `src/shell/` | Platform adapters: fullscreen, menu events, the `LessonHost` bridge. |
 | `src/ui/` | Sidebar, control bar, branding. |
 | `src/config/` | User-tunable configuration (branding, theme). |
@@ -63,15 +69,17 @@ Run `npm test` and `npm run typecheck` before you finish any change.
 
 1. **Each step's state is self-contained.** What is rendered is a pure
    function of `(topicIndex, stepIndex)`. Each step describes its complete
-   state, never a change from the previous step. Animations (Phase 3) run
-   from the step's defined start state to its end state. This is what makes
-   backward navigation deterministic.
+   state, never a change from the previous step. Animations only travel
+   from the previous step's state to this one, and only for a +1 step
+   (`entryBetween`). The resting state is always applied first, and
+   animations never use `fill`, so cancelling one is always safe.
 2. **Lesson content is untrusted data.** Only the Rust shell touches lesson
    files. Any change to the package rules goes in `spec/package-rules.json`,
    and in both `check_entry_path` (Rust) and `checkEntryPath` (TS), with a
    new case in the shared fixture. Never use `dangerouslySetInnerHTML`.
-   Never evaluate lesson scripts. Never inline lesson SVG without
-   sanitising it. Every manifest goes through `parseLessonManifest()`.
+   Never evaluate lesson scripts. Lesson SVG reaches the DOM only as nodes
+   produced by `sanitizeSvg()` (via `prepareScene`), never as markup
+   strings. Every manifest goes through `parseLessonManifest()`.
 3. **Use logical stage coordinates.** Content, and later annotations, use the
    1920×1080 logical canvas from `stageGeometry.ts`. Never use window pixels.
 4. **Keep state separate from rendering.** Navigation logic stays in pure

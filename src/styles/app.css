@@ -21,6 +21,14 @@
   --placeholder-border: rgba(255, 255, 255, 0.18);
   --error: #ff8b8b;
   --shadow: rgba(0, 0, 0, 0.5);
+  --scene-device: #1d2430;
+  --scene-stroke: #5b6678;
+  --scene-link: #3a4352;
+  --scene-callout: #1a2029;
+  --scene-c1: #4ea1ff;
+  --scene-c2: #8b7cf6;
+  --scene-c3: #36b39a;
+  --scene-c4: #e6a23c;
   color-scheme: dark;
 }
 
@@ -42,6 +50,14 @@
   --placeholder-border: rgba(0, 0, 0, 0.2);
   --error: #c62828;
   --shadow: rgba(20, 26, 36, 0.18);
+  --scene-device: #f3f5f8;
+  --scene-stroke: #8a94a6;
+  --scene-link: #b7bfcc;
+  --scene-callout: #ffffff;
+  --scene-c1: #1e7ac7;
+  --scene-c2: #6a5acd;
+  --scene-c3: #1f9e86;
+  --scene-c4: #d48a1c;
   color-scheme: light;
 }
 
@@ -196,7 +212,127 @@ button {
 
 .step-body {
   flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
 }
+
+.layout-split .step-body {
+  flex-direction: row;
+  gap: 56px;
+}
+
+.split-text {
+  width: 34%;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.layout-split .block-heading {
+  font-size: 60px;
+}
+
+.layout-split .block-paragraph {
+  font-size: 36px;
+}
+
+.layout-split .block-bullets li {
+  font-size: 32px;
+}
+
+/* ---------- Visual blocks (scene / image / video) ---------- */
+
+.block-visual {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.scene {
+  width: 100%;
+  height: 100%;
+}
+
+.scene svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  color: var(--text);
+  font-family: inherit;
+  overflow: visible;
+}
+
+.scene-missing {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--error);
+  font-size: 28px;
+  border: 2px dashed var(--border);
+  border-radius: 12px;
+}
+
+.block-image {
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+}
+
+.video-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.video-play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 120px;
+  height: 120px;
+  margin: -60px 0 0 -60px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 48px;
+  cursor: pointer;
+}
+
+.block-video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 12px;
+  background: #000;
+  cursor: pointer;
+}
+
+/* Studio palette for lesson SVGs: theme-aware, see docs/lesson-package-spec.md. */
+.nw-device { fill: var(--scene-device); stroke: var(--scene-stroke); stroke-width: 3; }
+.nw-router { fill: var(--scene-device); stroke: var(--accent); stroke-width: 4; }
+.nw-router-arrows { fill: none; stroke: var(--accent); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.nw-link { fill: none; stroke: var(--scene-link); stroke-width: 5; stroke-linecap: round; }
+.nw-callout { fill: var(--scene-callout); stroke: var(--accent); stroke-width: 2; }
+.nw-label { fill: var(--text); font-size: 40px; font-weight: 500; }
+.nw-muted-text { fill: var(--text-muted); font-size: 40px; }
+.nw-small { font-size: 30px; }
+.nw-mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+.nw-accent { fill: var(--accent); }
+.nw-accent-stroke { fill: none; stroke: var(--accent); stroke-width: 4; }
+.nw-on-accent { fill: #fff; font-size: 28px; font-weight: 700; }
+.nw-clock-hand { stroke: var(--accent); stroke-width: 6; stroke-linecap: round; }
+.nw-expected { stroke: var(--text-muted); stroke-width: 3; stroke-dasharray: 6 6; }
+.nw-c1 { fill: var(--scene-c1); }
+.nw-c2 { fill: var(--scene-c2); }
+.nw-c3 { fill: var(--scene-c3); }
+.nw-c4 { fill: var(--scene-c4); }
+.nw-highlight-color { flood-color: var(--accent); flood-opacity: 0.95; }
 
 .block-heading {
   font-size: 72px;

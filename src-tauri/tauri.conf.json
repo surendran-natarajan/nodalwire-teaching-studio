@@ -25,7 +25,7 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self'; img-src 'self' data: blob: nwlesson: http://nwlesson.localhost; media-src 'self' blob: nwlesson: http://nwlesson.localhost; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src ipc: http://ipc.localhost",
+      "csp": "default-src 'self'; img-src 'self' data: blob: nwlesson: http://nwlesson.localhost; media-src 'self' blob: nwlesson: http://nwlesson.localhost; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src ipc: http://ipc.localhost nwlesson: http://nwlesson.localhost",
       "devCsp": null
     }
   },

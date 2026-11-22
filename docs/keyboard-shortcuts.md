@@ -7,6 +7,8 @@
 | `←` | Previous teaching step (stops at the first step) | ✅ Phase 1 |
 | `↓` | Next topic, starting at its first step | ✅ Phase 1 |
 | `↑` | Previous topic, starting at its first step | ✅ Phase 1 |
+| `R` | Replay the current step: re-run its animation and restart its video | ✅ Phase 3 |
+| `Space` | Play or pause the step's video | ✅ Phase 3 |
 | `S` | Show or hide the topic sidebar | ✅ Phase 1 |
 | `F` | Toggle fullscreen | ✅ Phase 1 |
 | `T` | Switch between the dark and light themes (remembered between sessions) | ✅ Phase 1 |
@@ -28,6 +30,8 @@ Notes:
 - Shortcuts are ignored while ⌘, Ctrl or ⌥ is held, so system shortcuts
   such as ⌘Q keep working.
 - Holding a key down does not repeat the action.
+- Scene animations play only when advancing by one step (→ or a click).
+  Every other navigation snaps instantly to the step's exact state.
 - Click-to-advance responds only to a plain left click on the 16:9 content.
   Right-clicks, modified clicks (⌘/Ctrl/⌥/⇧), and clicks on the letterbox
   bars, sidebar or controls are ignored. So are clicks on interactive lesson

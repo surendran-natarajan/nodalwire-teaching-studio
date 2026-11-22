@@ -182,7 +182,7 @@ describe("App vertical slice", () => {
     const lesson = makeLesson();
     const evil = {
       ...lesson,
-      topics: [{ ...lesson.topics[0]!, steps: [{ id: "x", title: "x", blocks: [{ type: "heading" as const, text: "<img src=x onerror=alert(1)>" }] }] }],
+      topics: [{ ...lesson.topics[0]!, steps: [{ id: "x", title: "x", layout: "stack" as const, blocks: [{ type: "heading" as const, text: "<img src=x onerror=alert(1)>" }] }] }],
     };
     render(<ThemedApp lesson={evil} />);
     expect(heading()).toBe("<img src=x onerror=alert(1)>");

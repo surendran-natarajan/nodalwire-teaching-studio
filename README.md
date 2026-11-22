@@ -6,10 +6,9 @@ It is designed for recording training videos with OBS Studio.
 Lessons are prebuilt packages (`.nwlesson`) developed outside the app. The
 Studio loads a lesson and presents it. It does not edit lessons.
 
-> **Status: v0.2 — Phase 2 (lesson packages).** Opens `.nwlesson` packages
-> with full validation (paths, file types, sizes, ZIP-bomb protection) and
-> includes the `nwlesson` authoring tool. Lessons are text-only until Phase 3
-> adds SVG scenes, animation, images and video. See [AGENTS.md](AGENTS.md).
+> **Status: v0.3 — Phase 3 (presentation).** Opens `.nwlesson` packages
+> with SVG diagrams, step-based animation, images and video. Annotation
+> (Phase 4) is next. See [AGENTS.md](AGENTS.md).
 
 ## Requirements (macOS)
 
@@ -65,6 +64,16 @@ npm run test:web        # web tests only
 npm run test:rust       # Rust package and asset tests only
 npm run typecheck       # strict TypeScript
 npm run sample:pack     # rebuild lessons/build/packet-travel.nwlesson
+node scripts/make-sample-scenes.mjs   # regenerate the sample's SVG scenes
+```
+
+### Troubleshooting media
+
+Launch the app with `NWLESSON_DEBUG_ASSETS=1` to log every asset request
+(path, byte range and status) to the terminal:
+
+```sh
+NWLESSON_DEBUG_ASSETS=1 "src-tauri/target/release/bundle/macos/NodalWire Teaching Studio.app/Contents/MacOS/nodalwire-teaching-studio"
 ```
 
 ## Building for macOS
@@ -83,7 +92,8 @@ not code-signed. To open it on another Mac, right-click it and choose
 
 See [docs/keyboard-shortcuts.md](docs/keyboard-shortcuts.md). In summary:
 use `←` and `→` for steps, `↑` and `↓` for topics, `S` for the sidebar and
-`F` for fullscreen, and `T` for the dark or light theme. Press `?`, or choose **Help → Keyboard Shortcuts**
+`F` for fullscreen, `T` for the dark or light theme, `R` to replay a step,
+and `Space` to play or pause a video. Press `?`, or choose **Help → Keyboard Shortcuts**
 (`⌘/`), to see all shortcuts in the app.
 
 ### OBS tips

@@ -1,3 +1,4 @@
+import { convertFileSrc } from "@tauri-apps/api/core";
 import { isTauri } from "./fullscreen.ts";
 
 /**
@@ -19,6 +20,8 @@ export interface LessonPayload {
   /** Untrusted manifest JSON — must go through parseLessonManifest(). */
   readonly manifest: unknown;
   readonly assetCount: number;
+  /** Paths of every file in the package (e.g. "scenes/network.svg"). */
+  readonly files: readonly string[];
 }
 
 export interface PackageLoadError {
@@ -49,7 +52,14 @@ export interface LessonHost {
   openDialog(): Promise<void>;
   openRecent(index: number): Promise<void>;
   closeLesson(): Promise<void>;
+  /** URL of an asset of the open package, for <img>/<video>. */
+  assetUrl(path: string): string;
+  /** Text content of an asset of the open package (used for SVG scenes). */
+  readAsset(path: string): Promise<string>;
 }
+
+/** Scheme registered by the shell for assets of the open lesson. */
+export const ASSET_PROTOCOL = "nwlesson";
 
 const EVENTS = {
   loading: "lesson-loading",
@@ -87,6 +97,12 @@ function createTauriLessonHost(): LessonHost {
     openDialog: async () => (await core()).invoke("open_lesson_dialog"),
     openRecent: async (index) => (await core()).invoke("open_recent_lesson", { index }),
     closeLesson: async () => (await core()).invoke("close_lesson"),
+    assetUrl: (path) => convertFileSrc(path, ASSET_PROTOCOL),
+    readAsset: async (path) => {
+      const response = await fetch(convertFileSrc(path, ASSET_PROTOCOL));
+      if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`);
+      return response.text();
+    },
   };
 }
 
@@ -99,6 +115,10 @@ const browserLessonHost: LessonHost = {
   openDialog: async () => {},
   openRecent: async () => {},
   closeLesson: async () => {},
+  assetUrl: (path) => path,
+  readAsset: async (path) => {
+    throw new Error(`${path}: lessons can only be opened in the desktop app`);
+  },
 };
 
 export function createLessonHost(): LessonHost {

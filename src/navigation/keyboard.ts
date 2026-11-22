@@ -15,6 +15,8 @@ export type AppCommand =
   | { readonly kind: "toggleFullscreen" }
   | { readonly kind: "toggleShortcuts" }
   | { readonly kind: "toggleTheme" }
+  | { readonly kind: "replayStep" }
+  | { readonly kind: "toggleMedia" }
   | { readonly kind: "escape" };
 
 export interface KeyInput {
@@ -46,6 +48,11 @@ export function commandForKey(input: KeyInput): AppCommand | null {
     case "t":
     case "T":
       return { kind: "toggleTheme" };
+    case "r":
+    case "R":
+      return { kind: "replayStep" };
+    case " ":
+      return { kind: "toggleMedia" };
     case "?":
       return { kind: "toggleShortcuts" };
     case "Escape":
@@ -75,6 +82,8 @@ export const SHORTCUTS: readonly { readonly group: string; readonly items: reado
       { keys: ["←"], eventKeys: ["ArrowLeft"], description: "Previous step" },
       { keys: ["↓"], eventKeys: ["ArrowDown"], description: "Next topic" },
       { keys: ["↑"], eventKeys: ["ArrowUp"], description: "Previous topic" },
+      { keys: ["R"], eventKeys: ["r"], description: "Replay the current step" },
+      { keys: ["Space"], eventKeys: [" "], description: "Play / pause the step's video" },
     ],
   },
   {

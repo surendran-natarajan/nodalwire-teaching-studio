@@ -95,3 +95,73 @@ describe("lesson manifest validation", () => {
     expect(issuesOf({ formatVersion: "9", topics: "nope" }).length).toBeGreaterThanOrEqual(4);
   });
 });
+
+describe("visual blocks", () => {
+  const withBlocks = (blocks: unknown[], layout?: string) => {
+    const raw = valid() as { topics: { steps: Record<string, unknown>[] }[] };
+    raw.topics[0]!.steps[0]!.blocks = blocks;
+    if (layout) raw.topics[0]!.steps[0]!.layout = layout;
+    return raw;
+  };
+
+  it("accepts scene, image and video blocks with a layout", () => {
+    const lesson = parseLessonManifest(
+      withBlocks(
+        [
+          { type: "heading", text: "H" },
+          {
+            type: "scene",
+            src: "scenes/net.svg",
+            hide: ["a"],
+            highlight: ["b"],
+            transform: { packet: { x: 10, y: 0, scale: 1.5, rotate: 45, opacity: 0.5 } },
+            motion: [{ target: "packet", via: [[5, 5]], duration: 900 }],
+            duration: 500,
+          },
+        ],
+        "split",
+      ),
+    );
+    expect(lesson.topics[0]!.steps[0]!.layout).toBe("split");
+    expect(issuesOf(withBlocks([{ type: "image", src: "images/a.png", alt: "A", fit: "cover" }]))).toEqual([]);
+    expect(issuesOf(withBlocks([{ type: "video", src: "videos/a.mp4", loop: true, start: 1, end: 5 }]))).toEqual([]);
+  });
+
+  it("defaults the layout to stack", () => {
+    expect(parseLessonManifest(valid()).topics[0]!.steps[0]!.layout).toBe("stack");
+  });
+
+  it.each([
+    [{ type: "scene", src: "images/a.png" }, /must be a \.svg file in scenes\//],
+    [{ type: "image", src: "images/a.gif" }, /\.png\/\.jpg\/\.jpeg file in images\//],
+    [{ type: "video", src: "videos/../a.mp4" }, /\.mp4 file in videos\//],
+    [{ type: "scene", src: "scenes/a.svg", hide: ["bad id!"] }, /hide\[0\] must be an SVG element id/],
+    [{ type: "scene", src: "scenes/a.svg", transform: { p: { scale: -1 } } }, /scale must be a number/],
+    [{ type: "scene", src: "scenes/a.svg", transform: { p: { opacity: 2 } } }, /opacity must be a number from 0 to 1/],
+    [{ type: "scene", src: "scenes/a.svg", motion: [{ target: "p", via: [] }] }, /via must be a list/],
+    [{ type: "scene", src: "scenes/a.svg", hide: ["p"], motion: [{ target: "p", via: [[1, 1]] }] }, /cannot move while it is hidden/],
+    [{ type: "video", src: "videos/a.mp4", start: 5, end: 2 }, /end must be after start/],
+    [{ type: "video", src: "videos/a.mp4", autoplay: "yes" }, /autoplay must be true or false/],
+  ])("rejects %j", (block, pattern) => {
+    expect(issuesOf(withBlocks([block])).join("\n")).toMatch(pattern);
+  });
+
+  it("allows at most one visual block per step", () => {
+    const blocks = [
+      { type: "image", src: "images/a.png" },
+      { type: "image", src: "images/b.png" },
+    ];
+    expect(issuesOf(withBlocks(blocks)).join()).toMatch(/more than one scene\/image\/video/);
+  });
+
+  it("rejects unknown layouts", () => {
+    expect(issuesOf(withBlocks([{ type: "heading", text: "H" }], "grid")).join()).toMatch(/layout must be/);
+  });
+
+  it("checks referenced files against the package", async () => {
+    const { checkFileReferences } = await import("../src/lesson/validate.ts");
+    const lesson = parseLessonManifest(withBlocks([{ type: "image", src: "images/a.png" }]));
+    expect(checkFileReferences(lesson, ["lesson.json", "images/a.png"])).toEqual([]);
+    expect(checkFileReferences(lesson, ["lesson.json"])[0]).toMatch(/"images\/a\.png" is not in the package/);
+  });
+});

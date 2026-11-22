@@ -2,9 +2,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { App } from "./App.tsx";
 import { brandingConfig, type BrandingConfig } from "./config/branding.ts";
 import { applyTheme, loadTheme, nextTheme, saveTheme, type Theme } from "./config/theme.ts";
+import { prepareLesson } from "./lesson/prepareLesson.ts";
 import type { LessonManifest } from "./lesson/types.ts";
-import { LessonValidationError, parseLessonManifest } from "./lesson/validate.ts";
+import { LessonValidationError } from "./lesson/validate.ts";
 import { commandForKey } from "./navigation/keyboard.ts";
+import type { LessonResources } from "./presentation/resources.ts";
 import { setWindowTheme } from "./shell/fullscreen.ts";
 import type { LessonHost, LessonPayload, RecentLesson } from "./shell/lessonHost.ts";
 import { LoadErrorPanel, type LoadErrorInfo } from "./ui/LoadErrorPanel.tsx";
@@ -19,6 +21,7 @@ interface RootProps {
 interface OpenLesson {
   readonly lesson: LessonManifest;
   readonly payload: LessonPayload;
+  readonly resources: LessonResources;
 }
 
 /**
@@ -45,20 +48,31 @@ export function Root({ host, branding = brandingConfig, initialTheme }: RootProp
     host.recentLessons().then(setRecent, (err) => console.error("Could not read recent lessons", err));
   }, [host]);
 
-  const showPayload = useCallback((payload: LessonPayload) => {
-    setLoadingFile(null);
-    try {
-      const lesson = parseLessonManifest(payload.manifest);
-      setOpen({ lesson, payload });
-      setError(null);
-    } catch (err) {
-      setError({
-        fileName: payload.fileName,
-        message: "The package is safe to open, but its lesson.json content is not valid:",
-        details: err instanceof LessonValidationError ? err.issues : [String(err)],
-      });
-    }
-  }, []);
+  // Only the most recent load may update the screen.
+  const latestLoad = useRef(0);
+  const showPayload = useCallback(
+    async (payload: LessonPayload) => {
+      latestLoad.current = payload.loadId;
+      setLoadingFile(payload.fileName);
+      try {
+        const prepared = await prepareLesson(payload.manifest, payload.files, (path) => host.readAsset(path));
+        if (latestLoad.current !== payload.loadId) return;
+        const resources: LessonResources = { assetUrl: (path) => host.assetUrl(path), scenes: prepared.scenes };
+        setOpen({ lesson: prepared.lesson, payload, resources });
+        setError(null);
+      } catch (err) {
+        if (latestLoad.current !== payload.loadId) return;
+        setError({
+          fileName: payload.fileName,
+          message: "The package is safe, but its lesson content has problems:",
+          details: err instanceof LessonValidationError ? err.issues : [String(err)],
+        });
+      } finally {
+        if (latestLoad.current === payload.loadId) setLoadingFile(null);
+      }
+    },
+    [host],
+  );
 
   // Subscribe before asking for the current lesson, so nothing is missed.
   const handlersRef = useRef({ showPayload, refreshRecent });
@@ -67,7 +81,7 @@ export function Root({ host, branding = brandingConfig, initialTheme }: RootProp
     const unsubscribe = host.subscribe({
       onLoading: (fileName) => setLoadingFile(fileName),
       onLoaded: (payload) => {
-        handlersRef.current.showPayload(payload);
+        void handlersRef.current.showPayload(payload);
         handlersRef.current.refreshRecent();
       },
       onFailed: (fileName, err) => {
@@ -82,7 +96,9 @@ export function Root({ host, branding = brandingConfig, initialTheme }: RootProp
       },
     });
     host.currentLesson().then(
-      (payload) => payload && handlersRef.current.showPayload(payload),
+      (payload) => {
+        if (payload) void handlersRef.current.showPayload(payload);
+      },
       (err) => console.error("Could not query the open lesson", err),
     );
     handlersRef.current.refreshRecent();
@@ -129,6 +145,7 @@ export function Root({ host, branding = brandingConfig, initialTheme }: RootProp
         branding={branding}
         theme={theme}
         onToggleTheme={toggleTheme}
+        resources={open.resources}
       />
       {loadingFile && (
         <div className="loading-toast" role="status">

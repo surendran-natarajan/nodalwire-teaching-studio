@@ -26,6 +26,17 @@ export type NavAction =
 
 export const INITIAL_POSITION: NavPosition = { topicIndex: 0, stepIndex: 0 };
 
+/**
+ * How a step was reached. Scenes animate only for "forward" (advancing by
+ * exactly one step within a topic) and "replay"; everything else snaps to
+ * the step's state, which is what keeps backward navigation deterministic.
+ */
+export type StepEntry = "snap" | "forward" | "replay";
+
+export function entryBetween(from: NavPosition, to: NavPosition): StepEntry {
+  return to.topicIndex === from.topicIndex && to.stepIndex === from.stepIndex + 1 ? "forward" : "snap";
+}
+
 function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max);
 }

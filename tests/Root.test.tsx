@@ -31,6 +31,13 @@ class FakeHost implements LessonHost {
   openDialog = vi.fn(async () => {});
   openRecent = vi.fn(async (_index: number) => {});
   closeLesson = vi.fn(async () => {});
+  assets: Record<string, string> = {};
+  assetUrl = (path: string) => `nwlesson://localhost/${path}`;
+  readAsset = async (path: string) => {
+    const text = this.assets[path];
+    if (text === undefined) throw new Error("not found");
+    return text;
+  };
   subscribe(handlers: LessonHostHandlers) {
     this.handlers = handlers;
     return () => {
@@ -40,8 +47,11 @@ class FakeHost implements LessonHost {
   currentLesson = async () => this.current;
   recentLessons = async () => this.recent;
 
-  loaded(payload: LessonPayload) {
-    act(() => this.handlers!.onLoaded(payload));
+  async loaded(payload: LessonPayload) {
+    await act(async () => {
+      this.handlers!.onLoaded(payload);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
   }
   failed(fileName: string, error: PackageLoadError) {
     act(() => this.handlers!.onFailed(fileName, error));
@@ -49,12 +59,17 @@ class FakeHost implements LessonHost {
 }
 
 let nextId = 1;
-const payload = (manifest: unknown = makeLesson(), fileName = "demo.nwlesson"): LessonPayload => ({
+const payload = (
+  manifest: unknown = makeLesson(),
+  fileName = "demo.nwlesson",
+  files: string[] = ["lesson.json"],
+): LessonPayload => ({
   loadId: nextId++,
   fileName,
   path: `/lessons/${fileName}`,
   manifest,
-  assetCount: 0,
+  assetCount: files.length - 1,
+  files,
 });
 
 async function renderRoot(host: FakeHost) {
@@ -88,7 +103,7 @@ describe("Root: opening lessons", () => {
   it("presents a loaded lesson", async () => {
     const host = new FakeHost();
     await renderRoot(host);
-    host.loaded(payload());
+    await host.loaded(payload());
     expect(screen.queryByTestId("welcome")).toBeNull();
     expect(heading()).toBe("Content a1");
   });
@@ -97,16 +112,19 @@ describe("Root: opening lessons", () => {
     const host = new FakeHost();
     host.current = payload();
     await renderRoot(host);
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
     expect(heading()).toBe("Content a1");
   });
 
   it("restarts at topic 1, step 1 when a new lesson is loaded", async () => {
     const host = new FakeHost();
     await renderRoot(host);
-    host.loaded(payload());
+    await host.loaded(payload());
     fireEvent.keyDown(window, { key: "ArrowDown" });
     expect(heading()).toBe("Content b1");
-    host.loaded(payload());
+    await host.loaded(payload());
     expect(heading()).toBe("Content a1");
   });
 
@@ -124,7 +142,7 @@ describe("Root: opening lessons", () => {
   it("rejects an invalid manifest with the validator's issues", async () => {
     const host = new FakeHost();
     await renderRoot(host);
-    host.loaded(payload({ formatVersion: "1.0", id: "x" }, "broken.nwlesson"));
+    await host.loaded(payload({ formatVersion: "1.0", id: "x" }, "broken.nwlesson"));
     expect(screen.getByTestId("welcome")).toBeTruthy();
     expect(screen.getByTestId("load-error").textContent).toMatch(/lesson\.title/);
   });
@@ -132,7 +150,7 @@ describe("Root: opening lessons", () => {
   it("keeps the current lesson open when another one fails to load", async () => {
     const host = new FakeHost();
     await renderRoot(host);
-    host.loaded(payload());
+    await host.loaded(payload());
     fireEvent.keyDown(window, { key: "ArrowRight" });
     host.failed("bad.nwlesson", { message: "Not valid.", details: [] });
     expect(heading()).toBe("Content a2");
@@ -142,7 +160,7 @@ describe("Root: opening lessons", () => {
   it("returns to the welcome screen when the lesson is closed", async () => {
     const host = new FakeHost();
     await renderRoot(host);
-    host.loaded(payload());
+    await host.loaded(payload());
     act(() => host.handlers!.onClosed());
     expect(screen.getByTestId("welcome")).toBeTruthy();
   });
@@ -179,8 +197,80 @@ describe("Root: theme", () => {
   it("T works inside a lesson without double-toggling", async () => {
     const host = new FakeHost();
     await renderRoot(host);
-    host.loaded(payload());
+    await host.loaded(payload());
     fireEvent.keyDown(window, { key: "t" });
     expect(document.documentElement.dataset.theme).toBe("light");
+  });
+});
+
+const SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 50">
+  <g id="router" transform="translate(10 10)"><rect width="20" height="10"/></g>
+  <circle id="packet" cx="5" cy="5" r="3"/>
+</svg>`;
+
+function sceneLesson(ids: string[] = ["router"]) {
+  return {
+    formatVersion: "1.0",
+    id: "scene-demo",
+    title: "Scene demo",
+    version: "1",
+    topics: [
+      {
+        id: "t",
+        title: "T",
+        steps: [
+          { id: "a", title: "A", blocks: [{ type: "scene", src: "scenes/net.svg", hide: ids }] },
+          { id: "b", title: "B", blocks: [{ type: "scene", src: "scenes/net.svg", highlight: ids }] },
+        ],
+      },
+    ],
+  };
+}
+
+describe("Root: scenes", () => {
+  const files = ["lesson.json", "scenes/net.svg"];
+
+  it("loads, sanitises and shows scenes", async () => {
+    const host = new FakeHost();
+    host.assets["scenes/net.svg"] = SVG.replace("<circle", '<script>alert(1)</script><circle onclick="x()"');
+    await renderRoot(host);
+    await host.loaded(payload(sceneLesson(), "scene.nwlesson", files));
+    // The scan reports the script, so the lesson is refused with a reason.
+    expect(screen.getByTestId("load-error").textContent).toMatch(/<script> is not allowed/);
+
+    host.assets["scenes/net.svg"] = SVG;
+    await host.loaded(payload(sceneLesson(), "scene.nwlesson", files));
+    expect(screen.queryByTestId("load-error")).toBeNull();
+    const scene = screen.getByTestId("scene");
+    expect(scene.querySelector("svg")).toBeTruthy();
+    const router = scene.querySelector("#router") as SVGElement;
+    expect(router.style.visibility).toBe("hidden");
+    // The author's transform moved to a wrapper so Studio transforms compose with it.
+    expect(router.getAttribute("transform")).toBeNull();
+    expect(router.parentElement?.getAttribute("transform")).toBe("translate(10 10)");
+  });
+
+  it("refuses scenes that reference unknown element ids", async () => {
+    const host = new FakeHost();
+    host.assets["scenes/net.svg"] = SVG;
+    await renderRoot(host);
+    await host.loaded(payload(sceneLesson(["switch"]), "scene.nwlesson", files));
+    expect(screen.getByTestId("load-error").textContent).toMatch(/"switch" is not an element id in scenes\/net\.svg/);
+  });
+
+  it("refuses references to files that are not in the package", async () => {
+    const host = new FakeHost();
+    await renderRoot(host);
+    await host.loaded(payload(sceneLesson(), "scene.nwlesson", ["lesson.json"]));
+    expect(screen.getByTestId("load-error").textContent).toMatch(/"scenes\/net\.svg" is not in the package/);
+  });
+
+  it("uses the package asset URL for images", async () => {
+    const host = new FakeHost();
+    await renderRoot(host);
+    const lesson = sceneLesson();
+    lesson.topics[0]!.steps = [{ id: "a", title: "A", blocks: [{ type: "image", src: "images/x.png" }] }] as never;
+    await host.loaded(payload(lesson, "img.nwlesson", ["lesson.json", "images/x.png"]));
+    expect(screen.getByTestId("image").getAttribute("src")).toBe("nwlesson://localhost/images/x.png");
   });
 });

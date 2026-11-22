@@ -43,3 +43,11 @@ describe("shortcut reference", () => {
     }
   });
 });
+
+describe("presentation media keys", () => {
+  it("maps R to replay and Space to play/pause", () => {
+    expect(key("r")).toEqual({ kind: "replayStep" });
+    expect(key("R")).toEqual({ kind: "replayStep" });
+    expect(key(" ")).toEqual({ kind: "toggleMedia" });
+  });
+});

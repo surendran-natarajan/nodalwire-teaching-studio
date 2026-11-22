@@ -38,6 +38,8 @@ pub struct LessonPayload {
     /// Raw manifest JSON. The UI validates it with parseLessonManifest().
     pub manifest: serde_json::Value,
     pub asset_count: usize,
+    /// Every file path in the package, sorted (for reference checks in the UI).
+    pub files: Vec<String>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -54,11 +56,29 @@ pub struct RecentLesson {
     pub title: String,
 }
 
-#[derive(Default)]
 pub struct Session {
     current: Mutex<Option<(Arc<OpenedPackage>, LessonPayload)>>,
     load_lock: Mutex<()>,
     next_id: AtomicU64,
+    /// Name of this launch's cache folder. Each launch extracts into its own
+    /// folder so start-up cleanup can never delete a lesson that macOS asked
+    /// us to open while the app was still starting.
+    launch: String,
+}
+
+impl Default for Session {
+    fn default() -> Self {
+        let started = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_millis())
+            .unwrap_or_default();
+        Self {
+            current: Mutex::default(),
+            load_lock: Mutex::default(),
+            next_id: AtomicU64::default(),
+            launch: format!("{}-{started}", std::process::id()),
+        }
+    }
 }
 
 fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -79,10 +99,27 @@ fn cache_root<R: Runtime>(app: &AppHandle<R>) -> Option<PathBuf> {
     app.path().app_cache_dir().ok().map(|d| d.join(CACHE_DIR))
 }
 
-/// Remove every extracted lesson (called at start-up and exit).
-pub fn clear_cache<R: Runtime>(app: &AppHandle<R>) {
-    if let Some(root) = cache_root(app) {
-        let _ = fs::remove_dir_all(root);
+fn launch_dir<R: Runtime>(app: &AppHandle<R>) -> Option<PathBuf> {
+    cache_root(app).map(|root| root.join(&app.state::<Session>().launch))
+}
+
+/// Remove lessons extracted by earlier launches (called at start-up).
+pub fn clear_stale_cache<R: Runtime>(app: &AppHandle<R>) {
+    let Some(root) = cache_root(app) else { return };
+    let own = app.state::<Session>().launch.clone();
+    if let Ok(entries) = fs::read_dir(&root) {
+        for entry in entries.flatten() {
+            if entry.file_name().to_string_lossy() != own {
+                let _ = fs::remove_dir_all(entry.path());
+            }
+        }
+    }
+}
+
+/// Remove this launch's extracted lessons (called at exit).
+pub fn clear_own_cache<R: Runtime>(app: &AppHandle<R>) {
+    if let Some(dir) = launch_dir(app) {
+        let _ = fs::remove_dir_all(dir);
     }
 }
 
@@ -101,7 +138,7 @@ pub fn load<R: Runtime>(app: &AppHandle<R>, path: PathBuf) {
     let file_name = file_name_of(&path);
     let _ = app.emit(EVENT_LOADING, serde_json::json!({ "fileName": file_name }));
 
-    let Some(root) = cache_root(app) else {
+    let Some(root) = launch_dir(app) else {
         return fail(app, file_name, PackageError { message: "Cannot locate the app cache folder.".into(), details: vec![] });
     };
     let load_id = session.next_id.fetch_add(1, Ordering::SeqCst) + 1;
@@ -118,6 +155,11 @@ pub fn load<R: Runtime>(app: &AppHandle<R>, path: PathBuf) {
                 path: path.to_string_lossy().into_owned(),
                 manifest,
                 asset_count: pkg.files.len().saturating_sub(1),
+                files: {
+                    let mut files: Vec<String> = pkg.files.keys().cloned().collect();
+                    files.sort();
+                    files
+                },
             };
             let previous = lock(&session.current).replace((Arc::new(pkg), payload.clone()));
             if let Some((old, _)) = previous {

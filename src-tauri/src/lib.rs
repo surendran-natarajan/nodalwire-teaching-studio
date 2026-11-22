@@ -146,11 +146,23 @@ pub fn run() {
             let app = ctx.app_handle().clone();
             std::thread::spawn(move || {
                 let package = app.state::<Session>().current_package();
-                responder.respond(assets::respond(&request, package.as_deref()));
+                let response = assets::respond(&request, package.as_deref());
+                // Set NWLESSON_DEBUG_ASSETS=1 to log asset requests (troubleshooting media).
+                if std::env::var_os("NWLESSON_DEBUG_ASSETS").is_some() {
+                    eprintln!(
+                        "[nwlesson] {} {} range={:?} -> {} ({} bytes)",
+                        request.method(),
+                        request.uri(),
+                        request.headers().get("range"),
+                        response.status(),
+                        response.body().len()
+                    );
+                }
+                responder.respond(response);
             });
         })
         .setup(|app| {
-            session::clear_cache(app.handle());
+            session::clear_stale_cache(app.handle());
             let menu = build_menu(app)?;
             app.set_menu(menu)?;
             Ok(())
@@ -192,7 +204,7 @@ pub fn run() {
                 load_in_background(app, path);
             }
         }
-        RunEvent::Exit => session::clear_cache(app),
+        RunEvent::Exit => session::clear_own_cache(app),
         _ => {}
     });
 }

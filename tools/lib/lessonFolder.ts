@@ -1,7 +1,7 @@
 import { closeSync, lstatSync, openSync, readdirSync, readFileSync, readSync, rmSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import type { LessonManifest } from "../../src/lesson/types.ts";
-import { LessonValidationError, parseLessonManifest } from "../../src/lesson/validate.ts";
+import { checkFileReferences, LessonValidationError, parseLessonManifest } from "../../src/lesson/validate.ts";
 import {
   checkEntryPath,
   checkMagicBytes,
@@ -11,6 +11,7 @@ import {
   PACKAGE_RULES,
   type PackageRules,
 } from "../../src/lesson/packageRules.ts";
+import { checkSceneReferences, sceneSources, scanSvg, type SvgScan } from "../../src/scene/svgScan.ts";
 import { writeZip } from "./zipWriter.ts";
 
 /**
@@ -118,6 +119,16 @@ export function checkLessonFolder(folder: string, rules: PackageRules = PACKAGE_
         throw err;
       }
     }
+  }
+
+  if (manifest) {
+    errors.push(...checkFileReferences(manifest, files.map((f) => f.path)).map((i) => `${rules.manifestName}: ${i}`));
+    const scans = new Map<string, SvgScan>();
+    for (const src of sceneSources(manifest)) {
+      const file = files.find((f) => f.path === src);
+      if (file) scans.set(src, scanSvg(readFileSync(file.absPath, "utf8")));
+    }
+    errors.push(...checkSceneReferences(manifest, scans));
   }
 
   for (const file of files) {

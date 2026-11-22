@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 640">
+  <g id="links">
+    <line id="link-a-sw" class="nw-link" x1="130" y1="320" x2="470" y2="320"/>
+    <line id="link-sw-r1" class="nw-link" x1="470" y1="320" x2="800" y2="200"/>
+    <line id="link-sw-r3" class="nw-link" x1="470" y1="320" x2="800" y2="450"/>
+    <line id="link-r1-r2" class="nw-link" x1="800" y1="200" x2="1130" y2="320"/>
+    <line id="link-r3-r2" class="nw-link" x1="800" y1="450" x2="1130" y2="320"/>
+    <line id="link-r2-b" class="nw-link" x1="1130" y1="320" x2="1470" y2="320"/>
+  </g>
+  <g id="host-a">
+    <rect class="nw-device" x="50" y="270" width="160" height="96" rx="10"/>
+    <rect class="nw-device" x="34" y="366" width="192" height="14" rx="5"/>
+    <text class="nw-label" x="130" y="426" text-anchor="middle">Host A</text>
+  </g>
+  <g id="switch">
+    <rect class="nw-device" x="385" y="285" width="170" height="70" rx="10"/>
+    <path class="nw-link" d="M415 310 h110 M415 332 h110"/>
+    <text class="nw-label" x="470" y="400" text-anchor="middle">Switch</text>
+  </g>
+  <g id="routers">
+  <g id="router-1">
+    <circle class="nw-router" cx="800" cy="200" r="58"/>
+    <path class="nw-router-arrows" d="M774 190 h52 m-12 -12 l12 12 l-12 12 M826 214 h-52 m12 -12 l-12 12 l12 12"/>
+    <text class="nw-label" x="800" y="296" text-anchor="middle">Router R1</text>
+  </g>
+  <g id="router-3">
+    <circle class="nw-router" cx="800" cy="450" r="58"/>
+    <path class="nw-router-arrows" d="M774 440 h52 m-12 -12 l12 12 l-12 12 M826 464 h-52 m12 -12 l-12 12 l12 12"/>
+    <text class="nw-label" x="800" y="546" text-anchor="middle">Router R3</text>
+  </g>
+  <g id="router-2">
+    <circle class="nw-router" cx="1130" cy="320" r="58"/>
+    <path class="nw-router-arrows" d="M1104 310 h52 m-12 -12 l12 12 l-12 12 M1156 334 h-52 m12 -12 l-12 12 l12 12"/>
+    <text class="nw-label" x="1130" y="416" text-anchor="middle">Router R2</text>
+  </g>
+  </g>
+  <g id="server-b">
+    <rect class="nw-device" x="1415" y="245" width="110" height="150" rx="10"/>
+    <path class="nw-link" d="M1438 280 h64 M1438 310 h64 M1438 340 h64"/>
+    <text class="nw-label" x="1470" y="432" text-anchor="middle">Server B</text>
+  </g>
+  <g id="route-table">
+    <rect class="nw-callout" x="420" y="4" width="330" height="134" rx="10"/>
+    <text class="nw-label nw-small" x="585" y="40" text-anchor="middle">R1 routing table</text>
+    <text class="nw-label nw-small nw-mono" x="585" y="82" text-anchor="middle">10.0.2.0/24 → R2</text>
+    <text class="nw-muted-text nw-small nw-mono" x="585" y="120" text-anchor="middle">0.0.0.0/0 → R3</text>
+  </g>
+  <g id="packet">
+    <rect class="nw-accent" x="90" y="298" width="80" height="44" rx="10"/>
+    <text class="nw-on-accent" x="130" y="329" text-anchor="middle">IP</text>
+  </g>
+</svg>

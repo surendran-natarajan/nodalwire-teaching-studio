@@ -23,6 +23,8 @@ fn empty(status: StatusCode) -> Response<Vec<u8>> {
     Response::builder()
         .status(status)
         .header(header::CACHE_CONTROL, "no-store")
+        // Without this, fetch() reports every error as an opaque network failure.
+        .header(header::ACCESS_CONTROL_ALLOW_ORIGIN, "*")
         .body(Vec::new())
         .expect("static response")
 }
@@ -103,6 +105,8 @@ pub fn respond(request: &Request<Vec<u8>>, package: Option<&OpenedPackage>) -> R
         .header(header::CONTENT_LENGTH, len.to_string())
         .header(header::ACCEPT_RANGES, "bytes")
         .header(header::CACHE_CONTROL, "no-store")
+        // The app page (tauri://localhost) fetches scene SVGs from this scheme.
+        .header(header::ACCESS_CONTROL_ALLOW_ORIGIN, "*")
         .header("X-Content-Type-Options", "nosniff")
         .header(header::CONTENT_SECURITY_POLICY, "default-src 'none'; style-src 'unsafe-inline'; sandbox");
     if status == StatusCode::PARTIAL_CONTENT {

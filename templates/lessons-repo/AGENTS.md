@@ -17,8 +17,21 @@ Follow the NodalWire Lesson Package Specification v1.0
   not start with `.`. No spaces.
 - `lesson.json` has `formatVersion: "1.0"`, `id`, `title`, `version` and
   `topics[] → steps[] → blocks[]`.
-- Block types: `heading {text}`, `paragraph {text}`,
+- Steps: `{id, title, layout?: "stack"|"split", blocks[]}`, with at most one
+  visual block (scene, image or video) per step.
+- Text blocks: `heading {text}`, `paragraph {text}`,
   `bullets {items[], emphasis?[]}`.
+- Visual blocks: `image {src, alt?, fit?}`,
+  `video {src, autoplay?, muted?, loop?, start?, end?}`, and
+  `scene {src, hide?[], highlight?[], transform?{id: {x,y,scale,rotate,opacity}}, motion?[{target, via[[x,y]], duration?}], duration?}`.
+- Scenes are SVG files with a `viewBox`. Use unique `id`s on `<g>` groups
+  you want to control, and the Studio's `nw-…` colour classes instead of
+  fixed colours. Never use `<script>`, `<style>`, `<foreignObject>`,
+  `<image>`, links, `on…` attributes or external URLs.
+- Animation: each scene block states the complete diagram state for its
+  step. Advancing one step animates the change, and every other navigation
+  snaps to the state. To animate something, change its state between two
+  consecutive steps that use the same SVG.
 - **Each step is self-contained.** List everything that should be visible in
   that step. A step can be reached directly, so it must never depend on an
   earlier step.

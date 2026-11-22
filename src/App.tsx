@@ -1,12 +1,23 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { brandingConfig, type BrandingConfig } from "./config/branding.ts";
 import type { Theme } from "./config/theme.ts";
 import type { LessonManifest } from "./lesson/types.ts";
 import type { AppCommand } from "./navigation/keyboard.ts";
-import { INITIAL_POSITION, navigate, resolvePosition, type NavAction } from "./navigation/navigation.ts";
+import {
+  entryBetween,
+  INITIAL_POSITION,
+  navigate,
+  resolvePosition,
+  type NavAction,
+  type NavPosition,
+  type StepEntry,
+} from "./navigation/navigation.ts";
 import { useKeyboardShortcuts } from "./navigation/useKeyboardShortcuts.ts";
+import { EMPTY_RESOURCES, type LessonResources } from "./presentation/resources.ts";
 import { Stage } from "./presentation/Stage.tsx";
 import { StepView } from "./presentation/StepView.tsx";
+import { managedElementIds } from "./scene/sceneState.ts";
+import { sceneSources } from "./scene/svgScan.ts";
 import { getFullscreen, onFullscreenChange, setFullscreen } from "./shell/fullscreen.ts";
 import { onShowShortcutsMenu } from "./shell/menuEvents.ts";
 import { Branding } from "./ui/Branding.tsx";
@@ -19,19 +30,55 @@ interface AppProps {
   readonly branding?: BrandingConfig;
   readonly theme: Theme;
   readonly onToggleTheme: () => void;
+  /** Assets of the open package (scenes, asset URLs). */
+  readonly resources?: LessonResources;
 }
 
+interface NavState {
+  readonly position: NavPosition;
+  readonly entry: StepEntry;
+  /** Incremented by R: re-runs the current step's animations and video. */
+  readonly replayNonce: number;
+}
+
+const INITIAL_NAV: NavState = { position: INITIAL_POSITION, entry: "snap", replayNonce: 0 };
+
 /** Presentation view for one open lesson. Remounted for every newly loaded lesson. */
-export function App({ lesson, branding = brandingConfig, theme, onToggleTheme: toggleTheme }: AppProps) {
-  const [position, setPosition] = useState(INITIAL_POSITION);
+export function App({
+  lesson,
+  branding = brandingConfig,
+  theme,
+  onToggleTheme: toggleTheme,
+  resources = EMPTY_RESOURCES,
+}: AppProps) {
+  const [nav, setNav] = useState<NavState>(INITIAL_NAV);
+  const [mediaToggleNonce, setMediaToggleNonce] = useState(0);
+  const { position } = nav;
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const resolved = resolvePosition(lesson, position);
+  const previousStep = resolved.topic.steps[position.stepIndex - 1] ?? null;
+
+  // Scene src → element ids the Studio controls; computed once per lesson.
+  const managedBySrc = useMemo(
+    () => new Map(sceneSources(lesson).map((src) => [src, managedElementIds(lesson, src)] as const)),
+    [lesson],
+  );
 
   const dispatch = useCallback(
-    (action: NavAction) => setPosition((pos) => navigate(lesson, pos, action)),
+    (action: NavAction) =>
+      setNav((prev) => {
+        const next = navigate(lesson, prev.position, action);
+        if (next === prev.position) return prev;
+        return { position: next, entry: entryBetween(prev.position, next), replayNonce: prev.replayNonce };
+      }),
     [lesson],
+  );
+
+  const replay = useCallback(
+    () => setNav((prev) => ({ ...prev, entry: "replay", replayNonce: prev.replayNonce + 1 })),
+    [],
   );
 
   const applyFullscreen = useCallback(async (enabled: boolean) => {
@@ -77,6 +124,12 @@ export function App({ lesson, branding = brandingConfig, theme, onToggleTheme: t
       case "toggleTheme":
         toggleTheme();
         break;
+      case "replayStep":
+        replay();
+        break;
+      case "toggleMedia":
+        setMediaToggleNonce((n) => n + 1);
+        break;
       case "toggleShortcuts":
         setShortcutsOpen((open) => !open);
         break;
@@ -104,9 +157,14 @@ export function App({ lesson, branding = brandingConfig, theme, onToggleTheme: t
         {/* Click on the content = next step (Phase 4: disable while annotating). */}
         <Stage onContentClick={() => dispatch({ type: "nextStep" })}>
           <StepView
-            key={`${resolved.topic.id}/${resolved.step.id}`}
             topic={resolved.topic}
             step={resolved.step}
+            previousStep={previousStep}
+            entry={nav.entry}
+            replayNonce={nav.replayNonce}
+            mediaToggleNonce={mediaToggleNonce}
+            resources={resources}
+            managedBySrc={managedBySrc}
           />
           <Branding config={branding} theme={theme} />
         </Stage>

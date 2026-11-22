@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -26,6 +26,7 @@ function makeFolder(): string {
   const dir = join(tempDir(), "demo");
   mkdirSync(join(dir, "images"), { recursive: true });
   writeFileSync(join(dir, "lesson.json"), readFileSync(join(SAMPLE, "lesson.json")));
+  cpSync(join(SAMPLE, "scenes"), join(dir, "scenes"), { recursive: true });
   writeFileSync(join(dir, "images/topology.png"), PNG);
   writeFileSync(join(dir, "notes.md"), "# notes");
   return dir;
@@ -45,7 +46,12 @@ describe("lesson folder checks", () => {
   it("packages lesson.json and asset folders, but not notes", () => {
     const report = checkLessonFolder(makeFolder());
     expect(report.errors).toEqual([]);
-    expect(report.files.map((f) => f.path).sort()).toEqual(["images/topology.png", "lesson.json"]);
+    expect(report.files.map((f) => f.path).sort()).toEqual([
+      "images/topology.png",
+      "lesson.json",
+      "scenes/latency.svg",
+      "scenes/network.svg",
+    ]);
     expect(report.notPackaged).toEqual(["notes.md"]);
   });
 
@@ -128,5 +134,25 @@ describe("nwlesson CLI", () => {
 
   it("init does not overwrite an existing lesson", () => {
     expect(cli("init", makeFolder()).status).toBe(1);
+  });
+});
+
+describe("scene checks", () => {
+  it("reports missing scene files and unknown element ids", () => {
+    const dir = makeFolder();
+    rmSync(join(dir, "scenes/latency.svg"));
+    const lesson = JSON.parse(readFileSync(join(dir, "lesson.json"), "utf8"));
+    lesson.topics[0].steps[0].blocks[2].hide.push("no-such-element");
+    writeFileSync(join(dir, "lesson.json"), JSON.stringify(lesson));
+    const errors = checkLessonFolder(dir).errors.join("\n");
+    expect(errors).toMatch(/"scenes\/latency\.svg" is not in the package/);
+    expect(errors).toMatch(/"no-such-element" is not an element id in scenes\/network\.svg/);
+  });
+
+  it("reports unsafe SVG content", () => {
+    const dir = makeFolder();
+    const svg = readFileSync(join(dir, "scenes/network.svg"), "utf8");
+    writeFileSync(join(dir, "scenes/network.svg"), svg.replace("</svg>", '<script>alert(1)</script></svg>'));
+    expect(checkLessonFolder(dir).errors.join()).toMatch(/scenes\/network\.svg: <script> is not allowed/);
   });
 });

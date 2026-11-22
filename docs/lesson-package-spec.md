@@ -1,10 +1,8 @@
 # NodalWire Lesson Package Specification — v1.0
 
-> **Status:** §1–§5 (the package format, its safety rules and the manifest)
-> are implemented and enforced. Scenes, media and animations (§6) arrive in
-> Phase 3. They will add new block types without changing anything below.
-> Until Phase 3 is complete, the specification may still gain fields, but
-> fields that exist will not change meaning.
+> **Status:** implemented and enforced by Teaching Studio 0.3 and by
+> `nwlesson validate`. New fields may be added in later versions, but
+> existing fields will not change meaning.
 
 ## 1. Package file
 
@@ -78,8 +76,14 @@ problems. The lesson that is already open stays open.
 | Entries | 2 000 |
 
 **Never executed.** Lessons cannot contain scripts or HTML. Lesson text is
-always shown as plain text. In Phase 3, SVG files will be sanitised before
-display.
+always shown as plain text. SVG scenes are sanitised before display (§5).
+Package files are served to the presentation only through the Studio's
+`nwlesson://` protocol, which can return nothing but files of the
+validated package.
+
+**Checked when a lesson opens** (and by `nwlesson validate`): every `src`
+refers to a file in the package of the right kind, every scene element id
+a step refers to exists in its SVG, and every SVG passes the scene rules.
 
 ## 4. Manifest (`lesson.json`)
 
@@ -119,7 +123,19 @@ Manifest limits: 200 topics, 200 steps per topic, 50 blocks per step, 50
 items per list, 2000 characters per text field. All problems are reported
 at once.
 
-## 5. Content blocks
+## 5. Steps and content blocks
+
+A step has `id`, `title`, `blocks` and an optional `layout`:
+
+| `layout` | Effect |
+| --- | --- |
+| `"stack"` (default) | Blocks top to bottom. A visual block fills the remaining space. |
+| `"split"` | Text blocks in a left column (about a third of the width), the visual block on the right. |
+
+A step may contain **at most one visual block** (`scene`, `image` or
+`video`) and any number of text blocks.
+
+### Text blocks
 
 | `type` | Fields | Meaning |
 | --- | --- | --- |
@@ -129,25 +145,113 @@ at once.
 
 All text is shown literally. HTML or markup is **never** interpreted.
 
-## 6. Planned for Phase 3
+### `image`
 
-- A `scene` block that references `scenes/*.svg`. The SVG is sanitised: no
-  `<script>`, no `on*` attributes, no `<foreignObject>`, no external
-  references.
-- `image` and `video` blocks. Assets are served to the presentation only
-  through the Studio's `nwlesson://` protocol, and only files listed in the
-  validated package can be fetched.
-- A declarative `animations` list per step, targeting SVG element ids:
-  show/hide, opacity, translate, scale, rotate, highlight. Each animation
-  has an explicit start state and end state, following the self-contained
-  step rule.
-- **Themes:** the Studio has a dark theme and a light theme. Scenes will use
-  theme-aware colours (`currentColor`, or classes the Studio styles), so one
-  lesson looks right in either theme.
-- The validator will check that every referenced asset exists in the
-  package.
+```json
+{ "type": "image", "src": "images/topology.png", "alt": "Lab topology", "fit": "contain" }
+```
 
-## 7. Tooling
+`src` must be a `.png`, `.jpg` or `.jpeg` file in `images/`. `fit` is
+`"contain"` (default, shows the whole image) or `"cover"` (fills the area).
+
+### `video`
+
+```json
+{ "type": "video", "src": "videos/splice.mp4", "autoplay": true, "muted": true, "loop": false, "start": 3, "end": 18 }
+```
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `autoplay` | `true` | Start playing when the step is shown. |
+| `muted` | `true` | Clip audio is off, so it never competes with your narration. |
+| `loop` | `false` | Return to `start` at the end (or at `end`). |
+| `start` / `end` | `0` / end of clip | Seconds. Playback **always restarts at `start`** when the step is shown. |
+
+The Studio shows no video toolbar. The presenter clicks the video or
+presses **Space** to pause or resume, and presses **R** to restart.
+macOS only lets video start in response to a user action. Reaching the
+step with a key or a click counts as one. If a lesson opens directly on a
+video step, a small ▶ button appears until playback starts. Use H.264 MP4
+files.
+
+### `scene`: SVG diagrams with step-based animation
+
+```json
+{
+  "type": "scene",
+  "src": "scenes/network.svg",
+  "hide": ["route-table"],
+  "highlight": ["router-1"],
+  "transform": { "packet": { "x": 670, "y": -120, "scale": 1, "rotate": 0, "opacity": 1 } },
+  "motion": [{ "target": "packet", "via": [[340, 0]], "duration": 1600 }],
+  "duration": 600
+}
+```
+
+A scene block describes the **complete state** of the diagram in this step,
+by SVG element `id`:
+
+| Field | Meaning |
+| --- | --- |
+| `hide` | Elements that are hidden in this step. Every other element is visible. |
+| `highlight` | Elements that glow in the theme's accent colour. |
+| `transform` | Per element: `x`, `y` (offset from where the SVG draws it, in SVG units), `scale`, `rotate` (degrees), `opacity` (0–1). Omitted values are the defaults (0, 0, 1, 0, as drawn). |
+| `motion` | When advancing into this step, move `target` through the `via` waypoints on its way to its position in this step, at constant speed. `duration` defaults to twice the block duration. |
+| `duration` | Transition time in milliseconds (default 600). |
+
+**How animation works (deterministic):**
+- When the presenter **advances by one step** (→ or click) and both steps
+  use the same SVG file, every element that changed animates from the
+  previous step's state to this one. That covers fading in and out,
+  moving, scaling, rotating, and motion along waypoints.
+  Highlighting changes instantly.
+- Every other way of arriving (←, ↑/↓, the sidebar, opening the lesson)
+  **snaps** directly to the step's state.
+- Moving on while an animation runs cancels it, and the next step's exact
+  state is shown.
+- **R** replays the step's animation.
+
+**Rules for scene SVG files:**
+- The root `<svg>` needs a `viewBox`. The diagram scales to fit the
+  available area.
+- Give every element you want to control a unique `id` (letters, digits,
+  `_ . -`). Ids starting with `nw-` are reserved. Every id used in
+  `lesson.json` must exist in the SVG; this is checked.
+- Groups (`<g id="…">`) are the best targets. Hiding or highlighting a
+  group affects everything inside it.
+- `scale` and `rotate` work around the centre of the element's bounding
+  box. To rotate around a different point, such as a clock hand around the
+  clock's centre, make the element a group whose bounding box is centred on
+  that point, for example by adding an invisible
+  `<circle … fill="none"/>`.
+- An element's own `transform="…"` attribute is kept. The Studio's offsets
+  are applied in addition to it.
+- **Not allowed:** `<script>`, `<style>`, `<foreignObject>`, `<image>`,
+  links, `on…` attributes, external `url(…)`/`href`, and DOCTYPE/ENTITY
+  declarations. The Studio removes anything that is not a plain drawing
+  element, and `nwlesson validate` reports these up front.
+
+**Theme-aware colours.** Use the Studio's classes instead of fixed colours,
+so the same scene looks right in the dark and light themes:
+
+| Class | Use |
+| --- | --- |
+| `nw-device` | Device body (surface fill, outline) |
+| `nw-router` | Router body (surface fill, accent outline) |
+| `nw-router-arrows`, `nw-accent-stroke` | Accent lines |
+| `nw-link` | Links and connectors |
+| `nw-callout` | Callout boxes |
+| `nw-accent` | Accent fill (for example a packet) |
+| `nw-on-accent` | Text on an accent fill |
+| `nw-label`, `nw-muted-text` | Text (40 px); add `nw-small` for 30 px, `nw-mono` for monospace |
+| `nw-expected` | Dashed reference lines |
+| `nw-clock-hand` | Thick accent stroke |
+| `nw-c1` … `nw-c4` | Four categorical fills |
+
+`currentColor` is the theme's text colour. Fixed colours are allowed, but
+they won't adapt to the theme.
+
+## 6. Tooling
 
 `nwlesson` (in this repository: `tools/nwlesson.ts`) uses the same validator
 and the same rules file as the Studio.

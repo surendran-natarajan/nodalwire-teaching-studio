@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 640">
+  <line class="nw-link" x1="150" y1="170" x2="1450" y2="170"/>
+  <g id="sender">
+    <rect class="nw-device" x="80" y="125" width="140" height="90" rx="10"/>
+    <text class="nw-label" x="150" y="255" text-anchor="middle">Sender</text>
+  </g>
+  <g id="receiver">
+    <rect class="nw-device" x="1380" y="125" width="140" height="90" rx="10"/>
+    <text class="nw-label" x="1450" y="255" text-anchor="middle">Receiver</text>
+  </g>
+  <g id="clock">
+    <circle class="nw-device" cx="170" cy="390" r="58"/>
+    <!-- Rotation is around the element's bounding-box centre, so the hand is a
+         group whose invisible circle centres that box on the clock's centre. -->
+    <g id="clock-hand">
+      <circle cx="170" cy="390" r="46" fill="none"/>
+      <line class="nw-clock-hand" x1="170" y1="390" x2="170" y2="344"/>
+    </g>
+    <circle class="nw-accent" cx="170" cy="390" r="7"/>
+  </g>
+  <g id="delay-bar">
+    <g id="seg-propagation">
+      <rect class="nw-c1" x="300" y="360" width="460" height="60"/>
+      <text class="nw-label nw-small" x="530" y="460" text-anchor="middle">Propagation</text>
+    </g>
+    <g id="seg-transmission">
+      <rect class="nw-c2" x="760" y="360" width="250" height="60"/>
+      <text class="nw-label nw-small" x="885" y="460" text-anchor="middle">Transmission</text>
+    </g>
+    <g id="seg-processing">
+      <rect class="nw-c3" x="1010" y="360" width="160" height="60"/>
+      <text class="nw-label nw-small" x="1090" y="460" text-anchor="middle">Processing</text>
+    </g>
+    <g id="seg-queuing">
+      <rect class="nw-c4" x="1170" y="360" width="280" height="60"/>
+      <text class="nw-label nw-small" x="1310" y="460" text-anchor="middle">Queuing</text>
+    </g>
+  </g>
+  <g id="jitter">
+    <text class="nw-label nw-small" x="170" y="560" text-anchor="middle">Arrivals</text>
+    <line class="nw-link" x1="300" y1="550" x2="1450" y2="550"/>
+    <line class="nw-expected" x1="420" y1="515" x2="420" y2="585"/>
+    <line class="nw-expected" x1="760" y1="515" x2="760" y2="585"/>
+    <line class="nw-expected" x1="1100" y1="515" x2="1100" y2="585"/>
+    <circle id="arrival-1" class="nw-accent" cx="420" cy="550" r="14"/>
+    <circle id="arrival-2" class="nw-accent" cx="640" cy="550" r="14"/>
+    <circle id="arrival-3" class="nw-accent" cx="1180" cy="550" r="14"/>
+  </g>
+  <g id="packet-l">
+    <rect class="nw-accent" x="110" y="148" width="80" height="44" rx="10"/>
+    <text class="nw-on-accent" x="150" y="179" text-anchor="middle">IP</text>
+  </g>
+</svg>

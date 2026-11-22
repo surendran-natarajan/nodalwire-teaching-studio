@@ -137,6 +137,50 @@ import extensions (`allowImportingTsExtensions`) and only erasable syntax
 (`erasableSyntaxOnly`). The ZIP writer is about 100 lines with no
 dependencies, and it writes a fixed timestamp, so builds are reproducible.
 
+### ADR-10: Animation is the route between two complete states
+
+A scene block declares the full state of its managed elements (the
+elements referenced anywhere for that SVG). `resolveSceneState` is pure.
+`planAnimations` computes Web Animations keyframes from the previous
+step's state to this one. They run only when advancing by exactly one step
+within a topic (`entryBetween`), or on replay (`R`).
+
+The DOM layer always applies the resting state first, and then animates
+without `fill`. So whether an animation finishes, is cancelled, or never
+runs (going back, jumps, reduced-motion settings), the element ends in
+exactly the step's state.
+
+`SceneView` is keyed by the SVG src, so consecutive steps that use the same
+file share one DOM tree and can animate between each other. An element's
+own `transform` attribute moves onto a wrapper `<g>`, so CSS transforms
+compose with the author's positioning instead of replacing it.
+
+### ADR-11: Scenes are inlined, so they are sanitised
+
+To animate elements by id, an SVG has to be part of the page rather than
+an `<img>`. `sanitizeSvg` parses the file as XML and rebuilds it from an
+allow-list of elements and attributes. Scripts, `<style>`,
+`<foreignObject>`, `<image>`, event handlers, external references and
+anything unknown are removed. The result is inserted with `importNode`;
+markup strings never reach `innerHTML`.
+
+`svgScan` is a separate text-level linter that runs in the CLI and when a
+lesson opens. It tells authors what would be stripped, checks the
+`viewBox`, and collects ids for reference checks.
+
+Scenes are loaded and checked before the presentation starts, so nothing
+loads mid-recording.
+
+### ADR-12: Video and the macOS autoplay policy
+
+Tauri does not expose WebKit's autoplay switch, so media may only start in
+response to a user action. Navigating with a key or a click is one. React
+commits keyboard updates synchronously, and `VideoView` starts playback in
+a layout effect, so `play()` runs inside the user's action. If the system
+still refuses (for example, a lesson opened directly onto a video step), a
+▶ button appears over the video. Video is served with byte ranges by the
+asset protocol. Set `NWLESSON_DEBUG_ASSETS=1` to log asset requests.
+
 ## Security posture
 
 - Lesson text is rendered as React text nodes. HTML in lesson text is never
@@ -153,5 +197,4 @@ dependencies, and it writes a fixed timestamp, so builds are reproducible.
 
 | Phase | Where |
 | --- | --- |
-| 3 – scenes and animation | new block types in `types.ts` and `validate.ts`, a new `src/animation/` engine, and scene layers inside `Stage` |
 | 4 – annotation | `src/annotation/` canvas layer inside `Stage`, using `clientToStage` |

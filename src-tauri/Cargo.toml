@@ -1,6 +1,6 @@
 [package]
 name = "nodalwire-teaching-studio"
-version = "0.5.0"
+version = "0.5.1"
 description = "NodalWire Teaching Studio — offline presentation runtime for lesson packages"
 edition = "2021"
 rust-version = "1.77"

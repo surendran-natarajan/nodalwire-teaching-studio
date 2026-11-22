@@ -24,12 +24,12 @@ CI=true npm run tauri:build
 the DMG window. Without it, macOS asks to let the terminal control
 Finder.
 
-Output (version from `package.json`, currently 0.5.0):
+Output (version from `package.json`, currently 0.5.1):
 
 | File | Size | Use |
 | --- | --- | --- |
-| `src-tauri/target/release/bundle/macos/NodalWire Teaching Studio.app` | ≈ 3.5 MB | Run directly or copy to Applications |
-| `src-tauri/target/release/bundle/dmg/NodalWire Teaching Studio_0.5.0_aarch64.dmg` | ≈ 1.7 MB | Distributable disk image |
+| `src-tauri/target/release/bundle/macos/NodalWire Teaching Studio.app` | ≈ 3.7 MB | Run directly or copy to Applications |
+| `src-tauri/target/release/bundle/dmg/NodalWire Teaching Studio_0.5.1_aarch64.dmg` | ≈ 2.1 MB | Distributable disk image |
 
 To build only the `.app` (faster): `npx tauri build --bundles app`.
 

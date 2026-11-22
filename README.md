@@ -83,7 +83,7 @@ NWLESSON_DEBUG_ASSETS=1 "src-tauri/target/release/bundle/macos/NodalWire Teachin
 ```sh
 CI=true npm run tauri:build
 # → src-tauri/target/release/bundle/macos/NodalWire Teaching Studio.app
-# → src-tauri/target/release/bundle/dmg/NodalWire Teaching Studio_0.5.0_aarch64.dmg
+# → src-tauri/target/release/bundle/dmg/NodalWire Teaching Studio_0.5.1_aarch64.dmg
 ```
 
 Install by opening the DMG and dragging the app to Applications. Full
@@ -129,8 +129,14 @@ Height (default 64 px at 1080p), margin and opacity (default 0.55) are set in
 [src/config/branding.ts](src/config/branding.ts). If the image cannot be
 loaded, a small text placeholder is shown instead.
 
-The app icon in `src-tauri/icons/` is a plain placeholder. To replace it, run
-`npx tauri icon path/to/icon.png`.
+The app icon shows the logo's three bars with a glossy 3D finish on a white
+tile. It is generated from the official logo, so the bars keep their exact
+shape:
+
+```sh
+python3 -I scripts/make-app-icon.py assets/fulllogo_transparent_nobuffer.png src-tauri/app-icon.png
+npx tauri icon src-tauri/app-icon.png    # writes src-tauri/icons/ (remove icons/android and icons/ios)
+```
 
 ## Documentation
 

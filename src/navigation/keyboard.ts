@@ -71,6 +71,7 @@ export const SHORTCUTS: readonly { readonly group: string; readonly items: reado
     group: "Navigation",
     items: [
       { keys: ["→"], eventKeys: ["ArrowRight"], description: "Next step" },
+      { keys: ["Click"], eventKeys: [], description: "Next step (click on the content)" },
       { keys: ["←"], eventKeys: ["ArrowLeft"], description: "Previous step" },
       { keys: ["↓"], eventKeys: ["ArrowDown"], description: "Next topic" },
       { keys: ["↑"], eventKeys: ["ArrowUp"], description: "Previous topic" },

@@ -187,3 +187,50 @@ describe("App vertical slice", () => {
     expect(screen.getByTestId("step-view").querySelector("img")).toBeNull();
   });
 });
+
+describe("click to advance", () => {
+  it("a left click on the content goes to the next step", () => {
+    render(<App lesson={makeLesson()} />);
+    fireEvent.click(screen.getByTestId("step-view"));
+    expect(heading()).toBe("Content a2");
+    fireEvent.click(screen.getByTestId("stage"));
+    expect(heading()).toBe("Content a3");
+  });
+
+  it("stops at the last step of the topic, like →", () => {
+    render(<App lesson={makeLesson()} />);
+    for (let i = 0; i < 5; i++) fireEvent.click(screen.getByTestId("step-view"));
+    expect(heading()).toBe("Content a3");
+    expect(status()).toBe("Topic 1/3 · Step 3/3");
+  });
+
+  it("ignores right/middle clicks and modified clicks", () => {
+    render(<App lesson={makeLesson()} />);
+    const content = screen.getByTestId("step-view");
+    fireEvent.click(content, { button: 1 });
+    fireEvent.click(content, { button: 2 });
+    fireEvent.click(content, { ctrlKey: true });
+    fireEvent.click(content, { metaKey: true });
+    fireEvent.click(content, { shiftKey: true });
+    expect(heading()).toBe("Content a1");
+  });
+
+  it("ignores clicks on the letterbox area, sidebar and controls", () => {
+    render(<App lesson={makeLesson()} />);
+    fireEvent.click(screen.getByTestId("stage-container"));
+    fireEvent.click(screen.getByTestId("sidebar"));
+    fireEvent.click(screen.getByTestId("controls"));
+    expect(heading()).toBe("Content a1");
+  });
+
+  it("ignores clicks on interactive elements inside the stage", () => {
+    render(<App lesson={makeLesson()} />);
+    const button = document.createElement("button");
+    const marked = document.createElement("div");
+    marked.setAttribute("data-no-advance", "");
+    screen.getByTestId("step-view").append(button, marked);
+    fireEvent.click(button);
+    fireEvent.click(marked);
+    expect(heading()).toBe("Content a1");
+  });
+});

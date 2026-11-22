@@ -95,7 +95,8 @@ export function App({ lesson, branding = brandingConfig, initialTheme }: AppProp
         />
       )}
       <main className="main">
-        <Stage>
+        {/* Click on the content = next step (Phase 4: disable while annotating). */}
+        <Stage onContentClick={() => dispatch({ type: "nextStep" })}>
           <StepView
             key={`${resolved.topic.id}/${resolved.step.id}`}
             topic={resolved.topic}

@@ -82,5 +82,8 @@ Run `npm test` and `npm run typecheck` before you finish any change.
 - Clicking a topic in the sidebar works like `goToTopic`. Clicking the topic
   already shown does nothing.
 - Auto-repeated keydown events are ignored.
+- A plain left click on the stage content advances one step (`isAdvanceClick`
+  in `Stage.tsx`). Phase 4 must pass `onContentClick={undefined}` while
+  annotation mode is active, so that drawing never advances.
 - When adding a shortcut, update `commandForKey`, `SHORTCUTS` (the in-app
   panel) and `docs/keyboard-shortcuts.md`.

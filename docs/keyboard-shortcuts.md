@@ -3,6 +3,7 @@
 | Key | Action | Status |
 | --- | --- | --- |
 | `→` | Next teaching step (stops at the last step of the topic) | ✅ Phase 1 |
+| Click | Click on the lesson content: next step, the same as `→` | ✅ Phase 1 |
 | `←` | Previous teaching step (stops at the first step) | ✅ Phase 1 |
 | `↓` | Next topic, starting at its first step | ✅ Phase 1 |
 | `↑` | Previous topic, starting at its first step | ✅ Phase 1 |
@@ -25,6 +26,11 @@ Notes:
 - Shortcuts are ignored while ⌘, Ctrl or ⌥ is held, so system shortcuts
   such as ⌘Q keep working.
 - Holding a key down does not repeat the action.
+- Click-to-advance responds only to a plain left click on the 16:9 content.
+  Right-clicks, modified clicks (⌘/Ctrl/⌥/⇧), and clicks on the letterbox
+  bars, sidebar or controls are ignored. So are clicks on interactive lesson
+  elements (links, buttons, video, or anything marked `data-no-advance`).
+  In annotation mode (Phase 4), clicks draw instead of advancing.
 - In fullscreen the sidebar opens as an overlay. Choosing a topic closes it.
 - When the last step of a topic is shown, the control bar displays the hint
   "↓ next topic".

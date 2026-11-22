@@ -1,0 +1,177 @@
+{
+  "formatVersion": "1.0",
+  "id": "packet-travel",
+  "title": "How Data Packets Travel Through a Network",
+  "version": "0.1.0",
+  "topics": [
+    {
+      "id": "network-overview",
+      "title": "Network Overview",
+      "steps": [
+        {
+          "id": "intro",
+          "title": "What is a network?",
+          "blocks": [
+            { "type": "heading", "text": "What is a network?" },
+            { "type": "paragraph", "text": "A network is a set of devices that exchange data over shared links." }
+          ]
+        },
+        {
+          "id": "elements",
+          "title": "Network elements",
+          "blocks": [
+            { "type": "heading", "text": "The building blocks" },
+            {
+              "type": "bullets",
+              "items": [
+                "Hosts — laptops, phones and servers that send and receive data",
+                "Switches — forward frames inside a local network",
+                "Routers — forward packets between networks",
+                "Links — copper, fibre or radio connecting the devices"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "focus-routers",
+          "title": "Focus: routers",
+          "blocks": [
+            { "type": "heading", "text": "The building blocks" },
+            {
+              "type": "bullets",
+              "items": [
+                "Hosts — laptops, phones and servers that send and receive data",
+                "Switches — forward frames inside a local network",
+                "Routers — forward packets between networks",
+                "Links — copper, fibre or radio connecting the devices"
+              ],
+              "emphasis": [2]
+            },
+            { "type": "paragraph", "text": "Routers are where the forwarding decisions in this lesson happen." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "packet-forwarding",
+      "title": "Packet Forwarding",
+      "steps": [
+        {
+          "id": "packet",
+          "title": "Anatomy of a packet",
+          "blocks": [
+            { "type": "heading", "text": "Anatomy of a packet" },
+            {
+              "type": "bullets",
+              "items": [
+                "Header — source address, destination address, TTL",
+                "Payload — the application data being carried"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "lookup",
+          "title": "Routing table lookup",
+          "blocks": [
+            { "type": "heading", "text": "Hop 1 — routing table lookup" },
+            { "type": "paragraph", "text": "The first router reads the destination address and finds the longest matching prefix in its routing table." }
+          ]
+        },
+        {
+          "id": "forward",
+          "title": "Forward to next hop",
+          "blocks": [
+            { "type": "heading", "text": "Hop 2 — forward to the next hop" },
+            { "type": "paragraph", "text": "The packet is sent out of the chosen interface. TTL is decremented by one at every router." }
+          ]
+        },
+        {
+          "id": "deliver",
+          "title": "Delivery",
+          "blocks": [
+            { "type": "heading", "text": "Hop 3 — delivery" },
+            { "type": "paragraph", "text": "The last router finds the destination on a directly connected network and delivers the packet to the host." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "latency-jitter",
+      "title": "Latency and Jitter",
+      "steps": [
+        {
+          "id": "latency",
+          "title": "Latency",
+          "blocks": [
+            { "type": "heading", "text": "Latency" },
+            { "type": "paragraph", "text": "Latency is the time a packet takes to travel from source to destination." }
+          ]
+        },
+        {
+          "id": "latency-components",
+          "title": "Where delay comes from",
+          "blocks": [
+            { "type": "heading", "text": "Where delay comes from" },
+            {
+              "type": "bullets",
+              "items": [
+                "Propagation — distance divided by signal speed",
+                "Transmission — packet size divided by link rate",
+                "Processing — time spent inside each router",
+                "Queuing — waiting behind other packets"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "jitter",
+          "title": "Jitter",
+          "blocks": [
+            { "type": "heading", "text": "Jitter" },
+            { "type": "paragraph", "text": "Jitter is the variation in latency between packets. It is mostly caused by changing queue lengths." },
+            {
+              "type": "bullets",
+              "items": [
+                "Propagation — distance divided by signal speed",
+                "Transmission — packet size divided by link rate",
+                "Processing — time spent inside each router",
+                "Queuing — waiting behind other packets"
+              ],
+              "emphasis": [3]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "title": "Summary",
+      "steps": [
+        {
+          "id": "recap",
+          "title": "Recap",
+          "blocks": [
+            { "type": "heading", "text": "Recap" },
+            {
+              "type": "bullets",
+              "items": [
+                "Networks connect hosts through switches and routers",
+                "Routers forward packets hop by hop using routing tables",
+                "Latency is total delay; jitter is how much it varies"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "next",
+          "title": "What's next",
+          "blocks": [
+            { "type": "heading", "text": "What's next" },
+            { "type": "paragraph", "text": "Next lesson: how TCP recovers from lost packets." }
+          ]
+        }
+      ]
+    }
+  ]
+}

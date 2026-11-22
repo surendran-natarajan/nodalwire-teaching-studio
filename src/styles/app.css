@@ -1,0 +1,435 @@
+/* NodalWire Teaching Studio — minimal presentation styling.
+   Two themes, selected by data-theme on <html>. Every colour comes from these
+   variables; do not hard-code colours elsewhere in this file. */
+
+:root,
+:root[data-theme="dark"] {
+  --bg-app: #0b0e13;
+  --bg-chrome: #12161d;
+  --bg-stage: #161b23;
+  --letterbox: #000;
+  --border: #222833;
+  --text: #e6e9ef;
+  --text-body: #cfd5df;
+  --text-muted: #8a93a3;
+  --accent: #4ea1ff;
+  --emphasis-bg: rgba(78, 161, 255, 0.14);
+  --hover-bg: rgba(255, 255, 255, 0.05);
+  --overlay-bg: rgba(0, 0, 0, 0.45);
+  --kbd-bg: #1a1f28;
+  --kbd-border: #343b48;
+  --placeholder-border: rgba(255, 255, 255, 0.18);
+  --error: #ff8b8b;
+  --shadow: rgba(0, 0, 0, 0.5);
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --bg-app: #e9ecf0;
+  --bg-chrome: #f6f7f9;
+  --bg-stage: #ffffff;
+  --letterbox: #cfd4db;
+  --border: #d9dde3;
+  --text: #1b2230;
+  --text-body: #2c3545;
+  --text-muted: #5f6b7c;
+  --accent: #1e7ac7; /* close to the logo blue */
+  --emphasis-bg: rgba(30, 122, 199, 0.1);
+  --hover-bg: rgba(0, 0, 0, 0.05);
+  --overlay-bg: rgba(20, 26, 36, 0.25);
+  --kbd-bg: #ffffff;
+  --kbd-border: #c4cad3;
+  --placeholder-border: rgba(0, 0, 0, 0.2);
+  --error: #c62828;
+  --shadow: rgba(20, 26, 36, 0.18);
+  color-scheme: light;
+}
+
+:root {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Helvetica Neue", Arial,
+    sans-serif;
+  color: var(--text);
+  background: var(--bg-app);
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+/* ---------- Layout ---------- */
+
+.app {
+  position: relative;
+  display: flex;
+  height: 100%;
+  width: 100%;
+}
+
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* ---------- Sidebar ---------- */
+
+.sidebar {
+  width: 240px;
+  flex-shrink: 0;
+  background: var(--bg-chrome);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+.is-fullscreen .sidebar {
+  /* In fullscreen the sidebar overlays the stage instead of resizing it. */
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: 10;
+  box-shadow: 4px 0 24px var(--shadow);
+}
+
+.sidebar-title {
+  padding: 16px 16px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.sidebar-topics {
+  list-style: none;
+  margin: 0;
+  padding: 0 8px 16px;
+}
+
+.sidebar-topics button {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  text-align: left;
+  font-size: 13px;
+  cursor: pointer;
+  color: var(--text-muted);
+}
+
+.sidebar-topics button:hover {
+  background: var(--hover-bg);
+  color: var(--text);
+}
+
+.sidebar-topics button.is-active {
+  background: var(--emphasis-bg);
+  color: var(--text);
+}
+
+.sidebar-index {
+  width: 16px;
+  flex-shrink: 0;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Stage ---------- */
+
+.stage-container {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  background: var(--letterbox); /* letterbox bars */
+  min-height: 0;
+}
+
+.stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  background: var(--bg-stage);
+  overflow: hidden;
+}
+
+/* ---------- Step content (logical 1920×1080 units) ---------- */
+
+.step-view {
+  position: absolute;
+  inset: 0;
+  padding: 96px 140px;
+  display: flex;
+  flex-direction: column;
+}
+
+.step-topic {
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 48px;
+}
+
+.step-body {
+  flex: 1;
+}
+
+.block-heading {
+  font-size: 72px;
+  font-weight: 700;
+  line-height: 1.15;
+  margin: 0 0 40px;
+}
+
+.block-paragraph {
+  font-size: 40px;
+  line-height: 1.45;
+  margin: 0 0 32px;
+  max-width: 1500px;
+  color: var(--text-body);
+}
+
+.block-bullets {
+  list-style: none;
+  margin: 0 0 32px;
+  padding: 0;
+}
+
+.block-bullets li {
+  font-size: 38px;
+  line-height: 1.4;
+  padding: 14px 24px;
+  margin: 0 0 8px -24px;
+  border-radius: 10px;
+  position: relative;
+  transition: opacity 200ms ease, background-color 200ms ease;
+}
+
+.block-bullets li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.block-bullets.has-emphasis li {
+  opacity: 0.4;
+}
+
+.block-bullets.has-emphasis li.is-emphasised {
+  opacity: 1;
+  background: var(--emphasis-bg);
+}
+
+/* ---------- Branding ---------- */
+
+.branding {
+  position: absolute;
+  pointer-events: none;
+}
+
+.branding-logo {
+  width: auto; /* preserve the logo's own aspect ratio */
+}
+
+.branding-placeholder {
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  border: 1px solid var(--placeholder-border);
+  border-radius: 6px;
+  color: var(--text-muted);
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+/* ---------- Controls ---------- */
+
+.controls {
+  height: 40px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px;
+  background: var(--bg-chrome);
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.controls-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 120px;
+}
+
+.controls-right {
+  justify-content: flex-end;
+}
+
+.controls-center {
+  justify-content: center;
+}
+
+.controls button {
+  min-width: 28px;
+  height: 26px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  color: var(--text-muted);
+}
+
+.controls button:hover:not(:disabled) {
+  background: var(--hover-bg);
+  color: var(--text);
+}
+
+.controls button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.controls-status {
+  font-variant-numeric: tabular-nums;
+  min-width: 150px;
+  text-align: center;
+}
+
+.controls-hint {
+  color: var(--accent);
+  opacity: 0.8;
+}
+
+/* ---------- Shortcuts panel ---------- */
+
+.shortcuts-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--overlay-bg);
+}
+
+.shortcuts-panel {
+  width: 340px;
+  padding: 14px 18px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-chrome);
+  box-shadow: 0 12px 40px var(--shadow);
+  font-size: 13px;
+}
+
+.shortcuts-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.shortcuts-header button {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.shortcuts-panel h3 {
+  margin: 12px 0 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.shortcuts-panel dl {
+  margin: 0;
+}
+
+.shortcuts-row {
+  display: flex;
+  align-items: center;
+  padding: 3px 0;
+}
+
+.shortcuts-row dt {
+  width: 64px;
+  flex-shrink: 0;
+}
+
+.shortcuts-row dd {
+  margin: 0;
+  color: var(--text-body);
+}
+
+.shortcuts-panel kbd {
+  display: inline-block;
+  min-width: 24px;
+  padding: 1px 6px;
+  border: 1px solid var(--kbd-border);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--kbd-bg);
+  font-family: inherit;
+  font-size: 12px;
+  text-align: center;
+}
+
+.shortcuts-footnote {
+  margin: 12px 0 0;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* ---------- Errors ---------- */
+
+.fatal-error {
+  padding: 40px;
+  font-size: 14px;
+}
+
+.fatal-error pre {
+  white-space: pre-wrap;
+  color: var(--error);
+}

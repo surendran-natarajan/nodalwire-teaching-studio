@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
-import { computeStageFit, STAGE_HEIGHT, STAGE_WIDTH, type StageFit } from "./stageGeometry";
+import { computeStageFit, STAGE_HEIGHT, STAGE_WIDTH, type StageFit } from "./stageGeometry.ts";
 
 interface StageProps {
   readonly children: ReactNode;

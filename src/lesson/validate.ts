@@ -4,7 +4,7 @@ import {
   type LessonManifest,
   type TeachingStep,
   type Topic,
-} from "./types";
+} from "./types.ts";
 
 /**
  * Structural validator for lesson manifests.

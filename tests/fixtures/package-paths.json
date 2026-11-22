@@ -1,0 +1,39 @@
+{
+  "$comment": "Conformance cases for package entry paths. Both the Rust shell and the TypeScript rules are tested against this file.",
+  "valid": [
+    "lesson.json",
+    "scenes/network.svg",
+    "images/topology.png",
+    "images/photo.JPG",
+    "images/photo.jpeg",
+    "videos/demo.mp4",
+    "assets/icons/router-1.svg",
+    "scenes/part_2/step-3.v2.svg"
+  ],
+  "invalid": [
+    "",
+    "/lesson.json",
+    "../lesson.json",
+    "scenes/../../etc/passwd",
+    "scenes/./a.svg",
+    "scenes//a.svg",
+    "scenes\\a.svg",
+    "C:/scenes/a.svg",
+    "scenes/a.svg/",
+    "readme.md",
+    "notes.md",
+    "other.json",
+    "scenes/lesson.json",
+    "scripts/app.js",
+    "scenes/a.html",
+    "scenes/a.js",
+    "scenes/a",
+    "scenes/.hidden.svg",
+    "scenes/a b.svg",
+    "scenes/ünicode.svg",
+    "scenes/a\u0000.svg",
+    "Scenes/a.svg",
+    "assets/a/b/c/d/e/f.svg",
+    "images/x.png.exe"
+  ]
+}

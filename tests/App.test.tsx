@@ -1,7 +1,9 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { App } from "../src/App";
-import { makeLesson } from "./fixtures";
+import { useEffect, useState, type ComponentProps } from "react";
+import { App } from "../src/App.tsx";
+import { applyTheme, nextTheme, type Theme } from "../src/config/theme.ts";
+import { makeLesson } from "./fixtures.ts";
 
 beforeAll(() => {
   // jsdom has no ResizeObserver or Fullscreen API; provide minimal stand-ins.
@@ -22,6 +24,13 @@ beforeAll(() => {
   });
 });
 
+/** App with the theme state that Root normally provides. */
+function ThemedApp(props: Omit<ComponentProps<typeof App>, "theme" | "onToggleTheme">) {
+  const [theme, setTheme] = useState<Theme>("dark");
+  useEffect(() => applyTheme(theme), [theme]);
+  return <App {...props} theme={theme} onToggleTheme={() => setTheme(nextTheme)} />;
+}
+
 afterEach(() => {
   cleanup();
   localStorage.clear();
@@ -35,13 +44,13 @@ const status = () => screen.getByTestId("position-status").textContent;
 
 describe("App vertical slice", () => {
   it("starts at the first step of the first topic", () => {
-    render(<App lesson={makeLesson()} />);
+    render(<ThemedApp lesson={makeLesson()} />);
     expect(heading()).toBe("Content a1");
     expect(status()).toBe("Topic 1/3 · Step 1/3");
   });
 
   it("navigates steps with left/right and topics with up/down", () => {
-    render(<App lesson={makeLesson()} />);
+    render(<ThemedApp lesson={makeLesson()} />);
     press("ArrowRight");
     press("ArrowRight");
     expect(heading()).toBe("Content a3");
@@ -55,13 +64,13 @@ describe("App vertical slice", () => {
   });
 
   it("ignores auto-repeat key events", () => {
-    render(<App lesson={makeLesson()} />);
+    render(<ThemedApp lesson={makeLesson()} />);
     fireEvent.keyDown(window, { key: "ArrowRight", repeat: true });
     expect(heading()).toBe("Content a1");
   });
 
   it("toggles the sidebar with S and navigates by clicking a topic", () => {
-    render(<App lesson={makeLesson()} />);
+    render(<ThemedApp lesson={makeLesson()} />);
     expect(screen.getByTestId("sidebar")).toBeTruthy();
     press("ArrowRight");
     fireEvent.click(screen.getByRole("button", { name: /Topic C/ }));
@@ -74,7 +83,7 @@ describe("App vertical slice", () => {
   });
 
   it("enters and leaves fullscreen with F, hiding chrome while fullscreen", async () => {
-    render(<App lesson={makeLesson()} />);
+    render(<ThemedApp lesson={makeLesson()} />);
     await pressAsync("f");
     expect(screen.getByTestId("app").className).toContain("is-fullscreen");
     expect(screen.queryByTestId("controls")).toBeNull();
@@ -92,27 +101,26 @@ describe("App vertical slice", () => {
   });
 
   it("Esc exits fullscreen", async () => {
-    render(<App lesson={makeLesson()} />);
+    render(<ThemedApp lesson={makeLesson()} />);
     await pressAsync("f");
     await pressAsync("Escape");
     expect(screen.getByTestId("app").className).not.toContain("is-fullscreen");
   });
 
   it("shows the dark-theme logo inside the stage by default", () => {
-    render(<App lesson={makeLesson()} />);
+    render(<ThemedApp lesson={makeLesson()} />);
     const logo = within(screen.getByTestId("stage")).getByTestId("branding-logo");
     expect(logo.getAttribute("src")).toBe("/branding/nodalwire-academy-on-dark.png");
     expect(document.documentElement.dataset.theme).toBe("dark");
   });
 
-  it("switches theme and logo with T and the control-bar button, and remembers it", () => {
-    render(<App lesson={makeLesson()} />);
+  it("switches theme and logo with T and the control-bar button", () => {
+    render(<ThemedApp lesson={makeLesson()} />);
     press("t");
     expect(document.documentElement.dataset.theme).toBe("light");
     expect(screen.getByTestId("branding-logo").getAttribute("src")).toBe(
       "/branding/nodalwire-academy-on-light.png",
     );
-    expect(localStorage.getItem("nodalwire.theme")).toBe("light");
     fireEvent.click(screen.getByTestId("theme-toggle"));
     expect(document.documentElement.dataset.theme).toBe("dark");
     expect(screen.getByTestId("branding-logo").getAttribute("src")).toBe(
@@ -120,14 +128,8 @@ describe("App vertical slice", () => {
     );
   });
 
-  it("starts in the saved theme", () => {
-    localStorage.setItem("nodalwire.theme", "light");
-    render(<App lesson={makeLesson()} />);
-    expect(document.documentElement.dataset.theme).toBe("light");
-  });
-
   it("switching theme does not change the current step", () => {
-    render(<App lesson={makeLesson()} />);
+    render(<ThemedApp lesson={makeLesson()} />);
     press("ArrowDown");
     press("ArrowRight");
     press("T");
@@ -135,7 +137,7 @@ describe("App vertical slice", () => {
   });
 
   it("falls back to the text placeholder if the logo fails to load", () => {
-    render(<App lesson={makeLesson()} />);
+    render(<ThemedApp lesson={makeLesson()} />);
     fireEvent.error(screen.getByTestId("branding-logo"));
     expect(screen.getByTestId("branding-placeholder").textContent).toBe("NodalWire Academy");
     // The other theme's logo is a different file, so it is tried again.
@@ -145,7 +147,7 @@ describe("App vertical slice", () => {
 
   it("uses the text placeholder when no logo is configured", () => {
     render(
-      <App
+      <ThemedApp
         lesson={makeLesson()}
         branding={{ logos: null, heightPx: 64, marginPx: 28, opacity: 0.55, placeholderText: "NodalWire Academy" }}
       />,
@@ -154,7 +156,7 @@ describe("App vertical slice", () => {
   });
 
   it("opens the shortcuts panel with ? or the control-bar button, closes with Esc", async () => {
-    render(<App lesson={makeLesson()} />);
+    render(<ThemedApp lesson={makeLesson()} />);
     press("?");
     expect(screen.getByRole("dialog", { name: "Keyboard shortcuts" })).toBeTruthy();
     await pressAsync("Escape");
@@ -166,7 +168,7 @@ describe("App vertical slice", () => {
   });
 
   it("Esc closes the shortcuts panel before leaving fullscreen", async () => {
-    render(<App lesson={makeLesson()} />);
+    render(<ThemedApp lesson={makeLesson()} />);
     await pressAsync("f");
     press("?");
     await pressAsync("Escape");
@@ -182,7 +184,7 @@ describe("App vertical slice", () => {
       ...lesson,
       topics: [{ ...lesson.topics[0]!, steps: [{ id: "x", title: "x", blocks: [{ type: "heading" as const, text: "<img src=x onerror=alert(1)>" }] }] }],
     };
-    render(<App lesson={evil} />);
+    render(<ThemedApp lesson={evil} />);
     expect(heading()).toBe("<img src=x onerror=alert(1)>");
     expect(screen.getByTestId("step-view").querySelector("img")).toBeNull();
   });
@@ -190,7 +192,7 @@ describe("App vertical slice", () => {
 
 describe("click to advance", () => {
   it("a left click on the content goes to the next step", () => {
-    render(<App lesson={makeLesson()} />);
+    render(<ThemedApp lesson={makeLesson()} />);
     fireEvent.click(screen.getByTestId("step-view"));
     expect(heading()).toBe("Content a2");
     fireEvent.click(screen.getByTestId("stage"));
@@ -198,14 +200,14 @@ describe("click to advance", () => {
   });
 
   it("stops at the last step of the topic, like →", () => {
-    render(<App lesson={makeLesson()} />);
+    render(<ThemedApp lesson={makeLesson()} />);
     for (let i = 0; i < 5; i++) fireEvent.click(screen.getByTestId("step-view"));
     expect(heading()).toBe("Content a3");
     expect(status()).toBe("Topic 1/3 · Step 3/3");
   });
 
   it("ignores right/middle clicks and modified clicks", () => {
-    render(<App lesson={makeLesson()} />);
+    render(<ThemedApp lesson={makeLesson()} />);
     const content = screen.getByTestId("step-view");
     fireEvent.click(content, { button: 1 });
     fireEvent.click(content, { button: 2 });
@@ -216,7 +218,7 @@ describe("click to advance", () => {
   });
 
   it("ignores clicks on the letterbox area, sidebar and controls", () => {
-    render(<App lesson={makeLesson()} />);
+    render(<ThemedApp lesson={makeLesson()} />);
     fireEvent.click(screen.getByTestId("stage-container"));
     fireEvent.click(screen.getByTestId("sidebar"));
     fireEvent.click(screen.getByTestId("controls"));
@@ -224,7 +226,7 @@ describe("click to advance", () => {
   });
 
   it("ignores clicks on interactive elements inside the stage", () => {
-    render(<App lesson={makeLesson()} />);
+    render(<ThemedApp lesson={makeLesson()} />);
     const button = document.createElement("button");
     const marked = document.createElement("div");
     marked.setAttribute("data-no-advance", "");

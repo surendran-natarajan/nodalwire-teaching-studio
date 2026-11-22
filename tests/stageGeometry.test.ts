@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clientToStage, computeStageFit } from "../src/presentation/stageGeometry";
+import { clientToStage, computeStageFit } from "../src/presentation/stageGeometry.ts";
 
 describe("16:9 stage fitting", () => {
   it("fills an exact 16:9 container without letterboxing", () => {

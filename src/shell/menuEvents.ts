@@ -1,4 +1,4 @@
-import { isTauri } from "./fullscreen";
+import { isTauri } from "./fullscreen.ts";
 
 /** Event emitted by the Rust shell when Help → Keyboard Shortcuts is chosen. */
 export const SHOW_SHORTCUTS_EVENT = "show-shortcuts";

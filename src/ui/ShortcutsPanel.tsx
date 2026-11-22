@@ -1,4 +1,4 @@
-import { SHORTCUTS } from "../navigation/keyboard";
+import { SHORTCUTS } from "../navigation/keyboard.ts";
 
 interface ShortcutsPanelProps {
   readonly onClose: () => void;

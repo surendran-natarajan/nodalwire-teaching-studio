@@ -1,6 +1,6 @@
 import type { MouseEvent } from "react";
-import type { Theme } from "../config/theme";
-import type { NavAction, NavPosition, ResolvedPosition } from "../navigation/navigation";
+import type { Theme } from "../config/theme.ts";
+import type { NavAction, NavPosition, ResolvedPosition } from "../navigation/navigation.ts";
 
 interface ControlBarProps {
   readonly position: NavPosition;

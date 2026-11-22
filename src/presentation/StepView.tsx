@@ -1,4 +1,4 @@
-import type { ContentBlock, TeachingStep, Topic } from "../lesson/types";
+import type { ContentBlock, TeachingStep, Topic } from "../lesson/types.ts";
 
 interface StepViewProps {
   readonly topic: Topic;

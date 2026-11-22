@@ -1,4 +1,4 @@
-import type { LessonManifest } from "../lesson/types";
+import type { LessonManifest } from "../lesson/types.ts";
 
 interface TopicSidebarProps {
   readonly lesson: LessonManifest;

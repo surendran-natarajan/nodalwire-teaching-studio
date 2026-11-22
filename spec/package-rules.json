@@ -1,0 +1,22 @@
+{
+  "$comment": "NodalWire Lesson Package rules, v1.0. Single source of truth read by the desktop shell (Rust) and the TypeScript validator and CLI. Changing a value here changes both.",
+  "manifestName": "lesson.json",
+  "allowedRootDirs": ["scenes", "images", "videos", "assets"],
+  "allowedExtensions": {
+    "svg": "image/svg+xml",
+    "png": "image/png",
+    "jpg": "image/jpeg",
+    "jpeg": "image/jpeg",
+    "mp4": "video/mp4"
+  },
+  "ignoredNames": ["__MACOSX", ".DS_Store"],
+  "maxArchiveBytes": 1073741824,
+  "maxTotalUncompressedBytes": 2147483648,
+  "maxEntryBytes": 1073741824,
+  "maxManifestBytes": 1048576,
+  "maxEntries": 2000,
+  "maxCompressionRatio": 100,
+  "compressionRatioMinBytes": 1048576,
+  "maxPathLength": 200,
+  "maxPathDepth": 6
+}

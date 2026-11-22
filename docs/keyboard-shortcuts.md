@@ -13,6 +13,8 @@
 | `Esc` | Close the shortcuts panel, otherwise exit fullscreen. From Phase 4, it exits annotation mode first. | ✅ Phase 1 |
 | `?` | Show or hide the keyboard shortcuts panel | ✅ Phase 1 |
 | `⌘/` | Help → Keyboard Shortcuts (native menu) | ✅ Phase 1 |
+| `⌘O` | File → Open Lesson… | ✅ Phase 2 |
+| `⇧⌘W` | File → Close Lesson (back to the welcome screen) | ✅ Phase 2 |
 | `I` | Enter annotation mode | ⏳ Phase 4 |
 | `C` | Clear annotations | ⏳ Phase 4 |
 

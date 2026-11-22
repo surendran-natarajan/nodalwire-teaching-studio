@@ -1,6 +1,6 @@
 import { useState } from "react";
-import type { BrandingConfig } from "../config/branding";
-import type { Theme } from "../config/theme";
+import type { BrandingConfig } from "../config/branding.ts";
+import type { Theme } from "../config/theme.ts";
 
 interface BrandingProps {
   readonly config: BrandingConfig;

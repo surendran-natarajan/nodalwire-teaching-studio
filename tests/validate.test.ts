@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import sampleLesson from "../lessons/packet-travel/lesson.json";
-import { LessonValidationError, parseLessonManifest } from "../src/lesson/validate";
+import { LessonValidationError, parseLessonManifest } from "../src/lesson/validate.ts";
 
 const valid = () => ({
   formatVersion: "1.0",

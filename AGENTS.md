@@ -7,8 +7,11 @@ OBS. It is not a slide editor.
 ## Current status
 
 - **Phase 1 (Foundation): done.** Window, 16:9 stage, sidebar, two-level
-  navigation, fullscreen, branding placeholder, sample lesson (text only).
-- Phase 2 (packages): `.nwlesson` ZIP loading, validation, asset resolution.
+  navigation, fullscreen, themes, logo, shortcuts panel, click-to-advance.
+- **Phase 2 (packages): done.** `.nwlesson` loading (dialog, menu,
+  drag-and-drop, Finder, recent), archive validation and extraction in Rust,
+  the `nwlesson://` asset protocol, and the `nwlesson` CLI
+  (init/validate/pack).
 - Phase 3 (presentation): SVG scenes, declarative animation, images, video.
 - Phase 4 (annotation): drawing layer, `I` / `Esc` / `C`.
 - Phase 5 (testing and packaging).
@@ -19,8 +22,10 @@ Do not start a later phase until the user asks.
 
 ```sh
 npm install
-npm test             # vitest (unit and jsdom integration tests)
+npm test             # vitest + cargo test
 npm run typecheck    # strict tsc
+npm run nwlesson -- validate <folder>   # lesson CLI
+npm run sample:pack  # rebuild lessons/build/packet-travel.nwlesson (commit it)
 npm run dev          # web-only dev server at http://localhost:1420
 npm run tauri:dev    # desktop app with hot reload (needs Rust)
 npm run tauri:build  # release .app and .dmg in src-tauri/target/release/bundle
@@ -36,15 +41,22 @@ Run `npm test` and `npm run typecheck` before you finish any change.
 | Path | Responsibility |
 | --- | --- |
 | `src-tauri/` | Desktop shell (Rust). Keep it minimal; add native code only when the web layer cannot do the job. |
-| `src/lesson/` | Manifest types (`types.ts`) and the validator (`validate.ts`). |
+| `src-tauri/src/package.rs` | Archive validation and extraction (security-critical). |
+| `src-tauri/src/assets.rs` | `nwlesson://` protocol: serves only files of the open, validated package. |
+| `src-tauri/src/session.rs` | The open lesson, recent lessons, cache cleanup, load events. |
+| `spec/package-rules.json` | Package limits, folders and types. Read by BOTH Rust and TypeScript. |
+| `src/lesson/` | Manifest types, the manifest validator, and the package path rules (`packageRules.ts`). |
+| `src/Root.tsx` | Welcome screen or lesson; theme; load errors. |
+| `tools/` | `nwlesson` CLI (runs on Node with type stripping; no build step). |
+| `templates/lessons-repo/` | Starter files for a separate lessons repository. |
 | `src/navigation/` | Pure navigation reducer, key mapping, and the keyboard hook. |
 | `src/presentation/` | Stage geometry and fit, and step rendering. |
-| `src/shell/` | Platform adapters (fullscreen: Tauri or browser fallback). |
+| `src/shell/` | Platform adapters: fullscreen, menu events, the `LessonHost` bridge. |
 | `src/ui/` | Sidebar, control bar, branding. |
 | `src/config/` | User-tunable configuration (branding, theme). |
-| `lessons/` | Sample lesson sources. They are not part of the app. |
+| `lessons/` | Sample lesson source, plus `build/` with the packaged sample (committed; a test checks it is up to date). |
 | `assets/` | Official brand source files. Do not modify them. Derived variants go in `public/branding/`. |
-| `tests/` | Vitest tests. |
+| `tests/` | Vitest tests. `tests/fixtures/package-paths.json` is shared with the Rust tests. |
 | `docs/` | Specification, architecture, shortcuts. |
 
 ## Rules that must hold
@@ -54,7 +66,10 @@ Run `npm test` and `npm run typecheck` before you finish any change.
    state, never a change from the previous step. Animations (Phase 3) run
    from the step's defined start state to its end state. This is what makes
    backward navigation deterministic.
-2. **Lesson content is untrusted data.** Never use `dangerouslySetInnerHTML`.
+2. **Lesson content is untrusted data.** Only the Rust shell touches lesson
+   files. Any change to the package rules goes in `spec/package-rules.json`,
+   and in both `check_entry_path` (Rust) and `checkEntryPath` (TS), with a
+   new case in the shared fixture. Never use `dangerouslySetInnerHTML`.
    Never evaluate lesson scripts. Never inline lesson SVG without
    sanitising it. Every manifest goes through `parseLessonManifest()`.
 3. **Use logical stage coordinates.** Content, and later annotations, use the

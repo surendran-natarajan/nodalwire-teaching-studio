@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { commandForKey, type AppCommand } from "./keyboard";
+import { commandForKey, type AppCommand } from "./keyboard.ts";
 
 function isEditableTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;

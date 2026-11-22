@@ -1,4 +1,4 @@
-import type { NavAction } from "./navigation";
+import type { NavAction } from "./navigation.ts";
 
 /**
  * Pure key → command mapping. The React hook in useKeyboardShortcuts.ts only

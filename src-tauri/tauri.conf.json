@@ -25,13 +25,16 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src ipc: http://ipc.localhost",
+      "csp": "default-src 'self'; img-src 'self' data: blob: nwlesson: http://nwlesson.localhost; media-src 'self' blob: nwlesson: http://nwlesson.localhost; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src ipc: http://ipc.localhost",
       "devCsp": null
     }
   },
   "bundle": {
     "active": true,
-    "targets": ["app", "dmg"],
+    "targets": [
+      "app",
+      "dmg"
+    ],
     "category": "Education",
     "icon": [
       "icons/32x32.png",
@@ -42,6 +45,25 @@
     ],
     "macOS": {
       "minimumSystemVersion": "11.0"
-    }
+    },
+    "fileAssociations": [
+      {
+        "ext": [
+          "nwlesson"
+        ],
+        "name": "NodalWire Lesson",
+        "description": "NodalWire Teaching Studio lesson package",
+        "role": "Viewer",
+        "rank": "Owner",
+        "mimeType": "application/vnd.nodalwire.lesson+zip",
+        "exportedType": {
+          "identifier": "academy.nodalwire.lesson",
+          "conformsTo": [
+            "public.zip-archive",
+            "public.data"
+          ]
+        }
+      }
+    ]
   }
 }

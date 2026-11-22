@@ -69,11 +69,11 @@ dropped. Every issue is reported at once, and size limits are enforced.
 Tauri, and the DOM Fullscreen API otherwise. The Tauri module is imported
 lazily, so the web build and the tests do not need the Tauri runtime.
 
-### ADR-6: The sample lesson is bundled during Phase 1 only
+### ADR-6: No lesson content in the app
 
-`src/main.tsx` imports `lessons/packet-travel/lesson.json` at build time and
-passes it through the validator. Phase 2 replaces this import with the
-`.nwlesson` loader. After that, no lesson content is compiled into the app.
+Since Phase 2 the app contains no lesson. Every lesson, including the
+sample, is opened as a `.nwlesson` package through the same loader. A test
+confirms that the committed sample package matches its source folder.
 
 ### ADR-7: Two themes, switched with CSS variables
 
@@ -91,19 +91,67 @@ checked in the built app.
   `currentColor`, or classes that the Studio styles) instead of fixed
   dark-on-light colours. The specification will define this.
 
-## Security posture (Phase 1)
+### ADR-8: Package handling split between Rust and TypeScript
+
+```text
+ Finder / dialog / drag-drop / menu / recent
+                │  (paths never come from the web UI)
+                ▼
+ Rust  package.rs  ── validate archive (paths, types, sizes, ratio, symlinks)
+                │     extract to <cache>/open-lessons/<id>/, check file signatures
+                ▼
+       session.rs  ── keep the current package, recent list, emit events
+                │
+     events: lesson-loading / lesson-loaded {manifest} / lesson-load-failed / lesson-closed
+                ▼
+ TS    Root.tsx    ── parseLessonManifest(manifest) → App, or an error panel
+       <img>/<video> (Phase 3) ── nwlesson://localhost/<path> ── assets.rs
+```
+
+- **Rust** does every file operation. The UI cannot read files, and it never
+  sends a path to the shell; it only asks to show the dialog or to open the
+  recent entry at an index. This keeps the attack surface in one small,
+  tested module.
+- **TypeScript** validates the manifest, because the same code also runs in
+  the `nwlesson` CLI. That guarantees that a lesson that passes
+  `nwlesson validate` will open.
+- **One rules file** (`spec/package-rules.json`) feeds both languages. The
+  path checks are implemented twice and tested against one shared fixture.
+- **Assets** are served by exact lookup in the validated file map. No
+  file-system path is ever built from a URL, so traversal can only produce a
+  404. Responses carry `nosniff` and a sandboxing CSP. Single byte ranges
+  are supported for video.
+- **Extraction** goes to the app cache folder, never next to the source
+  file. The cache is cleared at start-up and at exit, and when another
+  lesson is opened.
+- A **failed load** never replaces the open lesson, which matters when the
+  presenter is live.
+- The **window title stays constant**, so OBS window-capture sources keep
+  matching when lessons change.
+
+### ADR-9: CLI without a build step
+
+`tools/nwlesson.ts` runs directly on Node ≥ 22.18 using its built-in
+TypeScript type stripping. For this reason the source uses explicit `.ts`
+import extensions (`allowImportingTsExtensions`) and only erasable syntax
+(`erasableSyntaxOnly`). The ZIP writer is about 100 lines with no
+dependencies, and it writes a fixed timestamp, so builds are reproducible.
+
+## Security posture
 
 - Lesson text is rendered as React text nodes. HTML in lesson text is never
   interpreted.
 - Only `heading`, `paragraph` and `bullets` blocks are accepted. Any other
   block type (for example `html`) is rejected.
-- Tauri's CSP blocks remote scripts and remote connections. The only Tauri
-  permissions granted are window fullscreen and core events.
+- Tauri's CSP blocks remote scripts and remote connections. Images and media
+  may come only from the app itself or from `nwlesson:`. The only Tauri
+  permissions granted are window fullscreen and core events. The
+  app-defined commands accept no file paths from the UI.
+- Package validation: see ADR-8 and the spec, §3.
 
 ## Planned extension points
 
 | Phase | Where |
 | --- | --- |
-| 2 – package loading | new `src/lesson/package/` for reading the ZIP and validating paths and sizes. Rust may help with streaming extraction. |
 | 3 – scenes and animation | new block types in `types.ts` and `validate.ts`, a new `src/animation/` engine, and scene layers inside `Stage` |
 | 4 – annotation | `src/annotation/` canvas layer inside `Stage`, using `clientToStage` |

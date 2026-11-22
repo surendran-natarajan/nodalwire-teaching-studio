@@ -1,41 +1,32 @@
 import { useCallback, useEffect, useState } from "react";
-import { brandingConfig, type BrandingConfig } from "./config/branding";
-import { applyTheme, loadTheme, nextTheme, saveTheme, type Theme } from "./config/theme";
-import type { LessonManifest } from "./lesson/types";
-import type { AppCommand } from "./navigation/keyboard";
-import { INITIAL_POSITION, navigate, resolvePosition, type NavAction } from "./navigation/navigation";
-import { useKeyboardShortcuts } from "./navigation/useKeyboardShortcuts";
-import { Stage } from "./presentation/Stage";
-import { StepView } from "./presentation/StepView";
-import { onFullscreenChange, setFullscreen, setWindowTheme } from "./shell/fullscreen";
-import { onShowShortcutsMenu } from "./shell/menuEvents";
-import { Branding } from "./ui/Branding";
-import { ControlBar } from "./ui/ControlBar";
-import { ShortcutsPanel } from "./ui/ShortcutsPanel";
-import { TopicSidebar } from "./ui/TopicSidebar";
+import { brandingConfig, type BrandingConfig } from "./config/branding.ts";
+import type { Theme } from "./config/theme.ts";
+import type { LessonManifest } from "./lesson/types.ts";
+import type { AppCommand } from "./navigation/keyboard.ts";
+import { INITIAL_POSITION, navigate, resolvePosition, type NavAction } from "./navigation/navigation.ts";
+import { useKeyboardShortcuts } from "./navigation/useKeyboardShortcuts.ts";
+import { Stage } from "./presentation/Stage.tsx";
+import { StepView } from "./presentation/StepView.tsx";
+import { getFullscreen, onFullscreenChange, setFullscreen } from "./shell/fullscreen.ts";
+import { onShowShortcutsMenu } from "./shell/menuEvents.ts";
+import { Branding } from "./ui/Branding.tsx";
+import { ControlBar } from "./ui/ControlBar.tsx";
+import { ShortcutsPanel } from "./ui/ShortcutsPanel.tsx";
+import { TopicSidebar } from "./ui/TopicSidebar.tsx";
 
 interface AppProps {
   readonly lesson: LessonManifest;
   readonly branding?: BrandingConfig;
-  /** Starting theme; defaults to the saved preference. */
-  readonly initialTheme?: Theme;
+  readonly theme: Theme;
+  readonly onToggleTheme: () => void;
 }
 
-export function App({ lesson, branding = brandingConfig, initialTheme }: AppProps) {
+/** Presentation view for one open lesson. Remounted for every newly loaded lesson. */
+export function App({ lesson, branding = brandingConfig, theme, onToggleTheme: toggleTheme }: AppProps) {
   const [position, setPosition] = useState(INITIAL_POSITION);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
-  const [theme, setTheme] = useState<Theme>(() => initialTheme ?? loadTheme());
-
-  useEffect(() => {
-    applyTheme(theme);
-    saveTheme(theme);
-    setWindowTheme(theme).catch((err) => console.error("Window theme change failed", err));
-  }, [theme]);
-
-  const toggleTheme = useCallback(() => setTheme(nextTheme), []);
-
   const resolved = resolvePosition(lesson, position);
 
   const dispatch = useCallback(
@@ -55,6 +46,21 @@ export function App({ lesson, branding = brandingConfig, initialTheme }: AppProp
   }, []);
 
   useEffect(() => onFullscreenChange(setIsFullscreen), []);
+  // The window may already be fullscreen when a new lesson replaces this view.
+  useEffect(() => {
+    let active = true;
+    getFullscreen().then(
+      (fs) => {
+        if (!active || !fs) return;
+        setIsFullscreen(true);
+        setSidebarOpen(false);
+      },
+      () => {},
+    );
+    return () => {
+      active = false;
+    };
+  }, []);
   useEffect(() => onShowShortcutsMenu(() => setShortcutsOpen(true)), []);
 
   useKeyboardShortcuts((command: AppCommand) => {

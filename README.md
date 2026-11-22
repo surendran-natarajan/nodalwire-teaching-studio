@@ -6,10 +6,10 @@ It is designed for recording training videos with OBS Studio.
 Lessons are prebuilt packages (`.nwlesson`) developed outside the app. The
 Studio loads a lesson and presents it. It does not edit lessons.
 
-> **Status: v0.1 — Phase 1 (Foundation).** Two-level navigation, topic
-> sidebar, 16:9 letterboxed stage, fullscreen, branding placeholder, and a
-> text-only sample lesson. Package loading, SVG scenes, animation, video and
-> annotation come in later phases. See [AGENTS.md](AGENTS.md).
+> **Status: v0.2 — Phase 2 (lesson packages).** Opens `.nwlesson` packages
+> with full validation (paths, file types, sizes, ZIP-bomb protection) and
+> includes the `nwlesson` authoring tool. Lessons are text-only until Phase 3
+> adds SVG scenes, animation, images and video. See [AGENTS.md](AGENTS.md).
 
 ## Requirements (macOS)
 
@@ -27,11 +27,44 @@ npm run tauri:dev       # run the desktop app with hot reload
 To work on the UI in a browser without Rust, run `npm run dev` and open
 http://localhost:1420. Fullscreen then uses the browser Fullscreen API.
 
+## Opening lessons
+
+Open a `.nwlesson` file in any of these ways:
+
+- Double-click it in Finder. After the app has been built and run once, it
+  owns the `.nwlesson` type.
+- Drag it onto the window.
+- **File → Open Lesson…** (⌘O), or the button on the welcome screen.
+- Pick it from **Recent** on the welcome screen.
+
+**File → Close Lesson** (⇧⌘W) returns to the welcome screen. If a package
+is invalid, the reasons are shown in the app, and the lesson that is
+already open stays open.
+
+The sample lesson is `lessons/build/packet-travel.nwlesson`.
+
+## Writing lessons
+
+Keep lessons in their own folder or repository. Use the `nwlesson` tool:
+
+```sh
+npm link                                   # once: makes `nwlesson` available
+nwlesson init my-lesson --title "My Lesson"
+nwlesson validate my-lesson
+nwlesson pack my-lesson                    # → build/my-lesson.nwlesson
+```
+
+See [docs/authoring-lessons.md](docs/authoring-lessons.md) and
+[docs/lesson-package-spec.md](docs/lesson-package-spec.md).
+
 ## Testing
 
 ```sh
-npm test                # unit tests and jsdom integration tests
+npm test                # web tests (vitest) and Rust tests (cargo)
+npm run test:web        # web tests only
+npm run test:rust       # Rust package and asset tests only
 npm run typecheck       # strict TypeScript
+npm run sample:pack     # rebuild lessons/build/packet-travel.nwlesson
 ```
 
 ## Building for macOS
@@ -92,6 +125,7 @@ The app icon in `src-tauri/icons/` is a plain placeholder. To replace it, run
 
 - [docs/architecture.md](docs/architecture.md): structure and design decisions
 - [docs/lesson-package-spec.md](docs/lesson-package-spec.md): `.nwlesson`
-  format (draft v1.0)
+  format (v1.0)
+- [docs/authoring-lessons.md](docs/authoring-lessons.md): how to write and package lessons
 - [docs/keyboard-shortcuts.md](docs/keyboard-shortcuts.md)
 - [AGENTS.md](AGENTS.md): guidance for coding agents

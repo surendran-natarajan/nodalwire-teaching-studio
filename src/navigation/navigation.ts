@@ -1,4 +1,4 @@
-import type { LessonManifest, TeachingStep, Topic } from "../lesson/types";
+import type { LessonManifest, TeachingStep, Topic } from "../lesson/types.ts";
 
 /**
  * Two-level navigation state, kept completely separate from rendering.

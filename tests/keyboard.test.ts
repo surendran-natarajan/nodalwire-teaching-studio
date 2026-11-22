@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { commandForKey } from "../src/navigation/keyboard";
+import { commandForKey } from "../src/navigation/keyboard.ts";
 
 const key = (k: string, mods: Partial<{ metaKey: boolean; ctrlKey: boolean; altKey: boolean }> = {}) =>
   commandForKey({ key: k, metaKey: false, ctrlKey: false, altKey: false, ...mods });

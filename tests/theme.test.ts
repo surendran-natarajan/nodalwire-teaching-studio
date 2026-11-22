@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_THEME, loadTheme, nextTheme, saveTheme } from "../src/config/theme";
+import { DEFAULT_THEME, loadTheme, nextTheme, saveTheme } from "../src/config/theme.ts";
 
 const memoryStorage = (initial: Record<string, string> = {}) => {
   const data = { ...initial };

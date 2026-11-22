@@ -26,6 +26,15 @@ export async function setFullscreen(enabled: boolean): Promise<boolean> {
   return Boolean(document.fullscreenElement);
 }
 
+/** Current fullscreen state of the window. */
+export async function getFullscreen(): Promise<boolean> {
+  if (isTauri()) {
+    const { getCurrentWindow } = await import("@tauri-apps/api/window");
+    return getCurrentWindow().isFullscreen();
+  }
+  return Boolean(document.fullscreenElement);
+}
+
 /**
  * Notify when fullscreen changes for reasons outside our control (e.g. the
  * user uses the macOS green button or Ctrl+Cmd+F). Returns an unsubscribe fn.

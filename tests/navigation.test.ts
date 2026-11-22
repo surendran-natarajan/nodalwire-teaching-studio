@@ -5,8 +5,8 @@ import {
   resolvePosition,
   type NavAction,
   type NavPosition,
-} from "../src/navigation/navigation";
-import { makeLesson } from "./fixtures";
+} from "../src/navigation/navigation.ts";
+import { makeLesson } from "./fixtures.ts";
 
 const lesson = makeLesson();
 const run = (actions: NavAction["type"][], start: NavPosition = INITIAL_POSITION) =>

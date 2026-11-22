@@ -16,7 +16,8 @@ OBS. It is not a slide editor.
   drag-and-drop, Finder, recent), archive validation and extraction in Rust,
   the `nwlesson://` asset protocol, and the `nwlesson` CLI
   (init/validate/pack).
-- Phase 4 (annotation): drawing layer, `I` / `Esc` / `C`.
+- **Phase 4 (annotation): done.** Drawing layer inside the stage (stage
+  coordinates), `I` / `Esc` / `C`, cleared on topic change, Pointer Events.
 - Phase 5 (testing and packaging).
 
 Do not start a later phase until the user asks.
@@ -54,6 +55,7 @@ Run `npm test` and `npm run typecheck` before you finish any change.
 | `templates/lessons-repo/` | Starter files for a separate lessons repository. |
 | `src/navigation/` | Pure navigation reducer, key mapping, and the keyboard hook. |
 | `src/presentation/` | Stage geometry and fit, step rendering, SceneView, VideoView. |
+| `src/annotation/` | `strokes.ts` (pure geometry and topic scoping), `AnnotationLayer.tsx` (Pointer Events → SVG paths). |
 | `src/scene/` | `svgScan` (author lint, shared with the CLI), `sanitizeSvg` (security boundary), `sceneState` (pure state and animation planning), `applyScene` (DOM). |
 | `src/lesson/prepareLesson.ts` | Opening pipeline: manifest, file references, scenes. |
 | `scripts/make-sample-scenes.mjs` | Generates the sample lesson's SVGs. |
@@ -106,7 +108,10 @@ Run `npm test` and `npm run typecheck` before you finish any change.
   already shown does nothing.
 - Auto-repeated keydown events are ignored.
 - A plain left click on the stage content advances one step (`isAdvanceClick`
-  in `Stage.tsx`). Phase 4 must pass `onContentClick={undefined}` while
-  annotation mode is active, so that drawing never advances.
+  in `Stage.tsx`). While drawing, App passes `onContentClick={undefined}`,
+  so drawing never advances.
+- Annotations are stored in stage coordinates and rendered inside the
+  stage. Never store window pixels. They are cleared on every topic
+  change.
 - When adding a shortcut, update `commandForKey`, `SHORTCUTS` (the in-app
   panel) and `docs/keyboard-shortcuts.md`.

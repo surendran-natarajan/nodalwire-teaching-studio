@@ -4,10 +4,8 @@ import type { NavAction } from "./navigation.ts";
  * Pure key → command mapping. The React hook in useKeyboardShortcuts.ts only
  * wires this to window events, so the mapping itself is unit-testable.
  *
- * Reserved for Phase 4 (annotation) and deliberately NOT bound yet:
- *   I — annotation mode, C — clear annotations.
- * Esc closes the shortcuts panel, otherwise exits fullscreen. From Phase 4 it
- * exits annotation mode first.
+ * Esc is layered: it closes the shortcuts panel first, then leaves drawing
+ * mode, then exits fullscreen (see App).
  */
 export type AppCommand =
   | { readonly kind: "nav"; readonly action: NavAction }
@@ -17,6 +15,8 @@ export type AppCommand =
   | { readonly kind: "toggleTheme" }
   | { readonly kind: "replayStep" }
   | { readonly kind: "toggleMedia" }
+  | { readonly kind: "toggleAnnotation" }
+  | { readonly kind: "clearAnnotations" }
   | { readonly kind: "escape" };
 
 export interface KeyInput {
@@ -53,6 +53,12 @@ export function commandForKey(input: KeyInput): AppCommand | null {
       return { kind: "replayStep" };
     case " ":
       return { kind: "toggleMedia" };
+    case "i":
+    case "I":
+      return { kind: "toggleAnnotation" };
+    case "c":
+    case "C":
+      return { kind: "clearAnnotations" };
     case "?":
       return { kind: "toggleShortcuts" };
     case "Escape":
@@ -92,8 +98,15 @@ export const SHORTCUTS: readonly { readonly group: string; readonly items: reado
       { keys: ["S"], eventKeys: ["s"], description: "Show / hide topic sidebar" },
       { keys: ["F"], eventKeys: ["f"], description: "Toggle fullscreen" },
       { keys: ["T"], eventKeys: ["t"], description: "Switch dark / light theme" },
-      { keys: ["Esc"], eventKeys: ["Escape"], description: "Close this panel / exit fullscreen" },
+      { keys: ["Esc"], eventKeys: ["Escape"], description: "Close panel / stop drawing / exit fullscreen" },
       { keys: ["?"], eventKeys: ["?"], description: "Show / hide keyboard shortcuts" },
+    ],
+  },
+  {
+    group: "Annotation",
+    items: [
+      { keys: ["I"], eventKeys: ["i"], description: "Draw on the slide (I or Esc to stop)" },
+      { keys: ["C"], eventKeys: ["c"], description: "Clear drawings" },
     ],
   },
 ];

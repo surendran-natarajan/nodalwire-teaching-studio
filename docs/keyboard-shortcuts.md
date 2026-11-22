@@ -12,13 +12,13 @@
 | `S` | Show or hide the topic sidebar | ✅ Phase 1 |
 | `F` | Toggle fullscreen | ✅ Phase 1 |
 | `T` | Switch between the dark and light themes (remembered between sessions) | ✅ Phase 1 |
-| `Esc` | Close the shortcuts panel, otherwise exit fullscreen. From Phase 4, it exits annotation mode first. | ✅ Phase 1 |
+| `Esc` | In order: close the shortcuts panel, then stop drawing, then exit fullscreen | ✅ |
 | `?` | Show or hide the keyboard shortcuts panel | ✅ Phase 1 |
 | `⌘/` | Help → Keyboard Shortcuts (native menu) | ✅ Phase 1 |
 | `⌘O` | File → Open Lesson… | ✅ Phase 2 |
 | `⇧⌘W` | File → Close Lesson (back to the welcome screen) | ✅ Phase 2 |
-| `I` | Enter annotation mode | ⏳ Phase 4 |
-| `C` | Clear annotations | ⏳ Phase 4 |
+| `I` | Start drawing on the slide (press `I` again or `Esc` to stop) | ✅ Phase 4 |
+| `C` | Clear the drawings | ✅ Phase 4 |
 
 The shortcuts panel can also be opened with the `?` button in the control
 bar. The list in the panel comes from `SHORTCUTS` in
@@ -36,7 +36,11 @@ Notes:
   Right-clicks, modified clicks (⌘/Ctrl/⌥/⇧), and clicks on the letterbox
   bars, sidebar or controls are ignored. So are clicks on interactive lesson
   elements (links, buttons, video, or anything marked `data-no-advance`).
-  In annotation mode (Phase 4), clicks draw instead of advancing.
+  In drawing mode, clicks draw instead of advancing; the arrow keys still
+  navigate.
 - In fullscreen the sidebar opens as an overlay. Choosing a topic closes it.
 - When the last step of a topic is shown, the control bar displays the hint
   "↓ next topic".
+- Drawings stay while you move between the steps of a topic and are
+  cleared when the topic changes. Clearing never changes the lesson.
+- The ✎ and ⌫ buttons in the control bar do the same as `I` and `C`.

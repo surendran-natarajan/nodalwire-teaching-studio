@@ -25,9 +25,11 @@ describe("keyboard shortcuts", () => {
     expect(key("s", { altKey: true })).toBeNull();
   });
 
-  it("does not bind Phase 4 annotation keys yet", () => {
-    expect(key("i")).toBeNull();
-    expect(key("c")).toBeNull();
+  it("maps I to drawing mode and C to clear", () => {
+    expect(key("i")).toEqual({ kind: "toggleAnnotation" });
+    expect(key("I")).toEqual({ kind: "toggleAnnotation" });
+    expect(key("c")).toEqual({ kind: "clearAnnotations" });
+    expect(key("C")).toEqual({ kind: "clearAnnotations" });
   });
 });
 

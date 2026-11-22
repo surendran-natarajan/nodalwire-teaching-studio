@@ -29,6 +29,7 @@
   --scene-c2: #8b7cf6;
   --scene-c3: #36b39a;
   --scene-c4: #e6a23c;
+  --pen: #ff4d4d;
   color-scheme: dark;
 }
 
@@ -58,6 +59,7 @@
   --scene-c2: #6a5acd;
   --scene-c3: #1f9e86;
   --scene-c4: #d48a1c;
+  --pen: #e01e1e;
   color-scheme: light;
 }
 
@@ -384,6 +386,40 @@ button {
 .block-bullets.has-emphasis li.is-emphasised {
   opacity: 1;
   background: var(--emphasis-bg);
+}
+
+/* ---------- Annotation ---------- */
+
+.annotation-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none; /* clicks reach the lesson unless drawing */
+  z-index: 5;
+}
+
+.annotation-layer.is-active {
+  pointer-events: auto;
+  cursor: crosshair;
+  touch-action: none; /* trackpad/stylus input draws instead of scrolling */
+}
+
+.annotation-strokes path {
+  fill: none;
+  stroke: var(--pen);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.annotation-frame {
+  fill: none;
+  stroke: var(--pen);
+  stroke-width: 4;
+  opacity: 0.45;
+}
+
+.controls button.is-active {
+  color: var(--pen);
+  background: var(--hover-bg);
 }
 
 /* ---------- Branding ---------- */

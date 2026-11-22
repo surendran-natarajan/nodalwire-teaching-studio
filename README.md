@@ -6,9 +6,10 @@ It is designed for recording training videos with OBS Studio.
 Lessons are prebuilt packages (`.nwlesson`) developed outside the app. The
 Studio loads a lesson and presents it. It does not edit lessons.
 
-> **Status: v0.3 — Phase 3 (presentation).** Opens `.nwlesson` packages
-> with SVG diagrams, step-based animation, images and video. Annotation
-> (Phase 4) is next. See [AGENTS.md](AGENTS.md).
+> **Status: v0.4 — Phase 4 (annotation).** Opens `.nwlesson` packages
+> with SVG diagrams, step-based animation, images and video, and you can
+> draw on the slide while presenting (`I`, `C`, `Esc`). Phase 5 (testing
+> and packaging) is next. See [AGENTS.md](AGENTS.md).
 
 ## Requirements (macOS)
 
@@ -93,7 +94,7 @@ not code-signed. To open it on another Mac, right-click it and choose
 See [docs/keyboard-shortcuts.md](docs/keyboard-shortcuts.md). In summary:
 use `←` and `→` for steps, `↑` and `↓` for topics, `S` for the sidebar and
 `F` for fullscreen, `T` for the dark or light theme, `R` to replay a step,
-and `Space` to play or pause a video. Press `?`, or choose **Help → Keyboard Shortcuts**
+`Space` to play or pause a video, and `I` to draw (`C` clears, `Esc` stops). Press `?`, or choose **Help → Keyboard Shortcuts**
 (`⌘/`), to see all shortcuts in the app.
 
 ### OBS tips

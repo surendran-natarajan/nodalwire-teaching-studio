@@ -37,7 +37,7 @@ export function ShortcutsPanel({ onClose }: ShortcutsPanelProps) {
             </dl>
           </section>
         ))}
-        <p className="shortcuts-footnote">Annotation shortcuts (I, C) arrive in a later version.</p>
+        <p className="shortcuts-footnote">Drawings stay while you change steps and clear when the topic changes.</p>
       </div>
     </div>
   );

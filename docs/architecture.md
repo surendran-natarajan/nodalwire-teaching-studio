@@ -181,6 +181,23 @@ still refuses (for example, a lesson opened directly onto a video step), a
 ▶ button appears over the video. Video is served with byte ranges by the
 asset protocol. Set `NWLESSON_DEBUG_ASSETS=1` to log asset requests.
 
+### ADR-13: Annotations live in stage coordinates, scoped to a topic
+
+The drawing layer is an SVG with the stage's own `viewBox` (1920×1080),
+placed inside the scaled stage. Pointer positions are converted with the
+stage's on-screen rectangle (`clientToStagePoint`), so a stroke drawn in a
+small window lines up exactly in fullscreen or in a 1080p capture.
+
+Pointer Events (with coalesced samples) cover mouse, trackpad and stylus.
+Only the primary button and one pointer at a time draw. The stroke in
+progress updates a single path element directly; finished strokes go to
+App state. Paths are smoothed with quadratic curves between midpoints.
+
+Strokes are tagged with their topic index. They render only for that
+topic, and are discarded when the topic changes. They never touch lesson
+content. While drawing, click-to-advance is disabled; keyboard navigation
+still works.
+
 ## Security posture
 
 - Lesson text is rendered as React text nodes. HTML in lesson text is never

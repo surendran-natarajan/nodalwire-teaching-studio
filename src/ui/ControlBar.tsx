@@ -10,6 +10,10 @@ interface ControlBarProps {
   readonly onToggleSidebar: () => void;
   readonly onToggleFullscreen: () => void;
   readonly onShowShortcuts: () => void;
+  readonly annotating: boolean;
+  readonly hasAnnotations: boolean;
+  readonly onToggleAnnotation: () => void;
+  readonly onClearAnnotations: () => void;
   readonly theme: Theme;
   readonly onToggleTheme: () => void;
 }
@@ -25,6 +29,10 @@ export function ControlBar({
   onToggleSidebar,
   onToggleFullscreen,
   onShowShortcuts,
+  annotating,
+  hasAnnotations,
+  onToggleAnnotation,
+  onClearAnnotations,
   theme,
   onToggleTheme,
 }: ControlBarProps) {
@@ -65,6 +73,27 @@ export function ControlBar({
         )}
       </div>
       <div className="controls-group controls-right">
+        <button
+          type="button"
+          onMouseDown={keepFocus}
+          onClick={onToggleAnnotation}
+          className={annotating ? "is-active" : undefined}
+          aria-pressed={annotating}
+          title={annotating ? "Stop drawing (I or Esc)" : "Draw on the slide (I)"}
+          data-testid="annotate-toggle"
+        >
+          ✎
+        </button>
+        <button
+          type="button"
+          onMouseDown={keepFocus}
+          onClick={onClearAnnotations}
+          disabled={!hasAnnotations}
+          title="Clear drawings (C)"
+          data-testid="annotate-clear"
+        >
+          ⌫
+        </button>
         <button
           type="button"
           onMouseDown={keepFocus}

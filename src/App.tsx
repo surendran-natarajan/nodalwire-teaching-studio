@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { AnnotationLayer } from "./annotation/AnnotationLayer.tsx";
+import { addStroke, strokesForTopic, type Annotations, type Stroke } from "./annotation/strokes.ts";
 import { brandingConfig, type BrandingConfig } from "./config/branding.ts";
 import type { Theme } from "./config/theme.ts";
 import type { LessonManifest } from "./lesson/types.ts";
@@ -53,12 +55,28 @@ export function App({
 }: AppProps) {
   const [nav, setNav] = useState<NavState>(INITIAL_NAV);
   const [mediaToggleNonce, setMediaToggleNonce] = useState(0);
+  const [annotating, setAnnotating] = useState(false);
+  const [annotations, setAnnotations] = useState<Annotations>({ topicIndex: 0, strokes: [] });
   const { position } = nav;
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const resolved = resolvePosition(lesson, position);
   const previousStep = resolved.topic.steps[position.stepIndex - 1] ?? null;
+  // Drawings belong to a topic: they stay across its steps and vanish on a topic change.
+  const strokes = strokesForTopic(annotations, position.topicIndex);
+  const addAnnotation = useCallback(
+    (stroke: Stroke) => setAnnotations((a) => addStroke(a, position.topicIndex, stroke)),
+    [position.topicIndex],
+  );
+  // Changing topic discards the drawings (they do not come back on return).
+  useEffect(() => {
+    setAnnotations((a) => (a.topicIndex === position.topicIndex ? a : { topicIndex: position.topicIndex, strokes: [] }));
+  }, [position.topicIndex]);
+  const clearAnnotations = useCallback(
+    () => setAnnotations({ topicIndex: position.topicIndex, strokes: [] }),
+    [position.topicIndex],
+  );
 
   // Scene src → element ids the Studio controls; computed once per lesson.
   const managedBySrc = useMemo(
@@ -130,11 +148,18 @@ export function App({
       case "toggleMedia":
         setMediaToggleNonce((n) => n + 1);
         break;
+      case "toggleAnnotation":
+        setAnnotating((on) => !on);
+        break;
+      case "clearAnnotations":
+        clearAnnotations();
+        break;
       case "toggleShortcuts":
         setShortcutsOpen((open) => !open);
         break;
       case "escape":
         if (shortcutsOpen) setShortcutsOpen(false);
+        else if (annotating) setAnnotating(false);
         else if (isFullscreen) void applyFullscreen(false);
         break;
     }
@@ -154,8 +179,8 @@ export function App({
         />
       )}
       <main className="main">
-        {/* Click on the content = next step (Phase 4: disable while annotating). */}
-        <Stage onContentClick={() => dispatch({ type: "nextStep" })}>
+        {/* Click on the content = next step, except while drawing. */}
+        <Stage onContentClick={annotating ? undefined : () => dispatch({ type: "nextStep" })}>
           <StepView
             topic={resolved.topic}
             step={resolved.step}
@@ -167,6 +192,7 @@ export function App({
             managedBySrc={managedBySrc}
           />
           <Branding config={branding} theme={theme} />
+          <AnnotationLayer strokes={strokes} active={annotating} onStroke={addAnnotation} />
         </Stage>
         {!isFullscreen && (
           <ControlBar
@@ -177,6 +203,10 @@ export function App({
             onToggleSidebar={() => setSidebarOpen((open) => !open)}
             onToggleFullscreen={() => void applyFullscreen(!isFullscreen)}
             onShowShortcuts={() => setShortcutsOpen(true)}
+            annotating={annotating}
+            hasAnnotations={strokes.length > 0}
+            onToggleAnnotation={() => setAnnotating((on) => !on)}
+            onClearAnnotations={clearAnnotations}
             theme={theme}
             onToggleTheme={toggleTheme}
           />

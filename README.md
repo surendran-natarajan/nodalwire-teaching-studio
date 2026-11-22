@@ -6,10 +6,11 @@ It is designed for recording training videos with OBS Studio.
 Lessons are prebuilt packages (`.nwlesson`) developed outside the app. The
 Studio loads a lesson and presents it. It does not edit lessons.
 
-> **Status: v0.4 — Phase 4 (annotation).** Opens `.nwlesson` packages
-> with SVG diagrams, step-based animation, images and video, and you can
-> draw on the slide while presenting (`I`, `C`, `Esc`). Phase 5 (testing
-> and packaging) is next. See [AGENTS.md](AGENTS.md).
+> **Status: v0.5 — MVP complete (Phases 1–5).** Opens `.nwlesson`
+> packages with SVG diagrams, step-based animation, images and video, with
+> annotation, fullscreen, themes, and the `nwlesson` authoring tool. Built
+> and tested on macOS (Apple Silicon). See [docs/testing.md](docs/testing.md)
+> for what is verified automatically and what to check by hand.
 
 ## Requirements (macOS)
 
@@ -80,14 +81,19 @@ NWLESSON_DEBUG_ASSETS=1 "src-tauri/target/release/bundle/macos/NodalWire Teachin
 ## Building for macOS
 
 ```sh
-npm run tauri:build
+CI=true npm run tauri:build
 # → src-tauri/target/release/bundle/macos/NodalWire Teaching Studio.app
-# → src-tauri/target/release/bundle/dmg/…dmg
+# → src-tauri/target/release/bundle/dmg/NodalWire Teaching Studio_0.5.0_aarch64.dmg
 ```
 
-To build only the `.app`, run `npx tauri build --bundles app`. The bundle is
-not code-signed. To open it on another Mac, right-click it and choose
-**Open**, or sign it with your Developer ID.
+Install by opening the DMG and dragging the app to Applications. Full
+instructions, including updating, signing and Intel Macs, are in
+[docs/building-macos.md](docs/building-macos.md).
+
+## Recording
+
+See [docs/obs-recording.md](docs/obs-recording.md) for the OBS setup and a
+pre-recording checklist.
 
 ## Using the app
 
@@ -96,12 +102,6 @@ use `←` and `→` for steps, `↑` and `↓` for topics, `S` for the sidebar a
 `F` for fullscreen, `T` for the dark or light theme, `R` to replay a step,
 `Space` to play or pause a video, and `I` to draw (`C` clears, `Esc` stops). Press `?`, or choose **Help → Keyboard Shortcuts**
 (`⌘/`), to see all shortcuts in the app.
-
-### OBS tips
-
-- Use **Window Capture** on "NodalWire Teaching Studio", or capture the
-  display while the app is in fullscreen (`F`).
-- The stage is always 16:9, so content keeps its framing at 1920×1080.
 
 ## Themes
 
@@ -138,5 +138,8 @@ The app icon in `src-tauri/icons/` is a plain placeholder. To replace it, run
 - [docs/lesson-package-spec.md](docs/lesson-package-spec.md): `.nwlesson`
   format (v1.0)
 - [docs/authoring-lessons.md](docs/authoring-lessons.md): how to write and package lessons
+- [docs/building-macos.md](docs/building-macos.md): build, install, update, sign
+- [docs/obs-recording.md](docs/obs-recording.md): recording setup and checklist
+- [docs/testing.md](docs/testing.md): automated coverage and the manual checklist
 - [docs/keyboard-shortcuts.md](docs/keyboard-shortcuts.md)
 - [AGENTS.md](AGENTS.md): guidance for coding agents

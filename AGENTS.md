@@ -18,9 +18,12 @@ OBS. It is not a slide editor.
   (init/validate/pack).
 - **Phase 4 (annotation): done.** Drawing layer inside the stage (stage
   coordinates), `I` / `Esc` / `C`, cleared on topic change, Pointer Events.
-- Phase 5 (testing and packaging).
+- **Phase 5 (testing and packaging): done.** End-to-end test of the real
+  sample, offline tests, a `.dmg` build, build/OBS/testing docs. Release
+  checks: `npm test`, then the manual checklist in `docs/testing.md`.
 
-Do not start a later phase until the user asks.
+All planned phases are complete. Do not add features the user has not
+asked for.
 
 ## Commands
 
@@ -32,7 +35,7 @@ npm run nwlesson -- validate <folder>   # lesson CLI
 npm run sample:pack  # rebuild lessons/build/packet-travel.nwlesson (commit it)
 npm run dev          # web-only dev server at http://localhost:1420
 npm run tauri:dev    # desktop app with hot reload (needs Rust)
-npm run tauri:build  # release .app and .dmg in src-tauri/target/release/bundle
+CI=true npm run tauri:build  # release .app and .dmg in src-tauri/target/release/bundle
 ```
 
 Rust is required for Tauri commands. If `cargo` is not on PATH, use

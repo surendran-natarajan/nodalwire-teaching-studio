@@ -1,40 +1,12 @@
 # Items needing review
 
-Questions and uncertainties found while writing
+There are no outstanding questions. The decisions behind
 [project-case-study.md](project-case-study.md),
 [public-project-overview.md](public-project-overview.md) and
-[project-summary.txt](project-summary.txt). The public overview contains no
-review notes; everything that needs a decision is listed here.
+[project-summary.txt](project-summary.txt) are recorded below. The public
+overview contains no review notes.
 
-## Contribution
-
-1. **Your role beyond ownership.** The repository shows that you authored
-   every commit and that each was co-authored by Claude. It does not show
-   who wrote the specification, the phase plan, the package format or the
-   design decisions, or how much of the code you reviewed or changed by
-   hand. Both documents currently say only that you own the project and
-   developed it with an AI coding assistant. If you defined the product,
-   wrote the specification or reviewed every change, say so and the
-   documents can be made more specific.
-2. **"Built by" in the summary.** [project-summary.txt](project-summary.txt)
-   says "Built by Surendran Natarajan with AI-assisted development". Check
-   that this wording matches how you want the AI's part described.
-
-## Use and adoption
-
-3. **Evidence of use (optional).** You have confirmed the app was used to
-   create NodalWire Academy videos. The number of videos, or a link to a
-   published one, would make this result concrete. Without them, the
-   documents state the use only.
-4. **Distribution.** The documents state that the app is not formally
-   released and is ad-hoc signed. Confirm this is still true.
-
-## Next steps
-
-5. **Future plans.** The repository defines no work after Phase 5, so the
-   documents say no further phases are defined. Add any plans you want to
-   share (for example signing, Windows or Intel support, more content
-   types).
+The only open suggestion is optional: screenshots.
 
 ## Screenshots
 
@@ -69,3 +41,15 @@ recent-file names visible on screen are acceptable.
 - **Architecture notes:** `architecture.md` was brought up to date with
   the implementation (overview diagram, Rust commands, accepted block
   types, completed phases).
+- **Role:** confirmed. Surendran defined the product, wrote the
+  specification and the phase plan, and reviewed and tested the work; the
+  code was implemented with AI-assisted development (Claude Code).
+- **Summary wording:** "Designed and directed by Surendran Natarajan;
+  implemented with AI-assisted development (Claude Code)."
+- **Evidence of use:** the documents state the use only, without a count
+  or a link.
+- **Distribution:** versions 0.5.0 and 0.5.1 are tagged in git. No GitHub
+  release has been published, and the build is ad-hoc signed (no signing
+  identity in the build configuration).
+- **Next steps:** more platforms (Intel Macs and Windows) and more
+  NodalWire Academy lessons. Neither has been started.

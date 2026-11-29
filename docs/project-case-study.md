@@ -3,8 +3,8 @@
 **Status:** version 0.5.1, minimum viable product (MVP). All five planned
 development phases are complete. The project builds and runs on macOS
 (Apple Silicon). Its owner has used it to create academic videos for
-NodalWire Academy. It has not been formally released or distributed to
-other users.
+NodalWire Academy. Versions 0.5.0 and 0.5.1 are tagged in git, but no
+release has been published or distributed to other users.
 
 ## Overview
 
@@ -36,19 +36,25 @@ Network*, reflects the networking subject matter the tool was built around.
 
 ## My contribution
 
+Surendran Natarajan designed and directed the project, and the code was
+implemented with AI-assisted development (Claude Code).
+
+Confirmed by Surendran:
+
+- **Product definition:** what the app does, who it is for, and its
+  requirements as a recording tool for NodalWire Academy.
+- **Specification and phase plan:** the lesson package format, the five
+  development phases, and the rules that coding agents must follow
+  (recorded in `AGENTS.md`).
+- **Review and testing:** reviewing the AI-generated changes and running
+  the manual checks on the built app.
+
 Documented in the repository:
 
-- Surendran Natarajan is the owner of the repository and the author of
-  every commit (eight commits, November 2026).
-- Every commit carries a `Co-Authored-By: Claude` trailer, and the
-  repository includes agent guidance (`AGENTS.md`). The software was
-  developed with AI assistance (Claude Code), working in defined phases.
+- Surendran is the author of every commit (eight commits, November 2026),
+  and every commit carries a `Co-Authored-By: Claude` trailer.
 - The NodalWire Academy logo used in the app is the official brand file;
   the app derives theme variants from it rather than redrawing it.
-
-The split of the work between Surendran's direction, specification and
-review and the AI-generated implementation is not recorded in the
-repository. See [project-review-needed.md](project-review-needed.md).
 
 ## Approach and important decisions
 
@@ -190,5 +196,10 @@ results have been made.
 - **Manual release checks.** The macOS web view cannot be driven by an
   automated browser driver, so final checks need a person.
 
-The repository defines no further phases. Next steps are for the owner to
-decide.
+Planned next steps (not started, and not yet broken into phases):
+
+- **More platforms:** Intel or universal macOS builds, and Windows. A
+  Windows version would need the macOS-specific parts reviewed, such as
+  the title-bar theming, menus and file associations.
+- **More lessons:** producing further NodalWire Academy lessons with the
+  existing app.

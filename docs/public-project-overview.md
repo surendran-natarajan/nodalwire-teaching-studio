@@ -30,9 +30,11 @@ intended users are:
 
 ## Contribution
 
-Surendran Natarajan, founder of NodalWire, owns the project and developed
-it with an AI coding assistant (Claude Code), as recorded in the project
-history.
+Surendran Natarajan, founder of NodalWire, designed and directed the
+project. This included defining the product and its requirements, writing
+the lesson package specification and the development plan, and reviewing
+and testing the work. The code was implemented with an AI coding assistant (Claude
+Code).
 
 ## Approach
 
@@ -90,5 +92,7 @@ Vite, Vitest, Node.js, SVG and the Web Animations API.
 
 Teaching Studio is a working MVP (minimum viable product) in use for
 NodalWire Academy videos. It is macOS-only and not yet signed for public
-distribution, and it presents lessons rather than editing them. No further
-development phases have been defined yet.
+distribution, and it presents lessons rather than editing them.
+
+Planned next steps are support for more platforms (Intel Macs and Windows)
+and producing further NodalWire Academy lessons with the app.

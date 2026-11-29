@@ -2,8 +2,9 @@
 
 **Status:** version 0.5.1, minimum viable product (MVP). All five planned
 development phases are complete. The project builds and runs on macOS
-(Apple Silicon). It has not been formally released or distributed, and the
-repository does not record any users beyond its owner.
+(Apple Silicon). Its owner has used it to create academic videos for
+NodalWire Academy. It has not been formally released or distributed to
+other users.
 
 ## Overview
 
@@ -163,6 +164,9 @@ Limits of this evidence:
 
 ## Current progress
 
+- In use: the owner has used the app to create academic videos for
+  NodalWire Academy (reported by the owner; the videos are not part of
+  this repository).
 - A working macOS desktop app at version 0.5.1, with one complete sample
   lesson (four topics, thirteen steps).
 - A documented lesson package format (v1.0) with an authoring tool and a
@@ -170,8 +174,8 @@ Limits of this evidence:
 - An automated test suite that passes, as listed above.
 
 The intended benefits, faster and more reliable recording of technical
-lessons, are design goals. The repository contains no measurements of
-recording time, lesson output or audience results.
+lessons, are design goals. No measurements of recording time or audience
+results have been made.
 
 ## Limitations and next steps
 

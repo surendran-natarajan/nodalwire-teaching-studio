@@ -68,6 +68,8 @@ history.
 
 ## Current progress
 
+- In use: it has been used to create academic videos for NodalWire
+  Academy.
 - Version 0.5.1: all five planned development phases are complete.
 - Runs on macOS (Apple Silicon), with a complete sample networking lesson.
 - An automated suite of 230 tests (web interface, command-line tool and
@@ -76,8 +78,8 @@ history.
   against a release checklist.
 
 The aim is faster and more dependable recording of technical lessons. That
-is a design goal; no recording-time or audience results have been measured
-yet.
+is a design goal; no recording-time or audience results have been
+measured.
 
 ## Technologies
 
@@ -86,7 +88,7 @@ Vite, Vitest, Node.js, SVG and the Web Animations API.
 
 ## Status and next steps
 
-Teaching Studio is a working MVP (minimum viable product). It is
-macOS-only and not yet signed for public distribution, and it presents
-lessons rather than editing them. No further development phases have been
-defined yet.
+Teaching Studio is a working MVP (minimum viable product) in use for
+NodalWire Academy videos. It is macOS-only and not yet signed for public
+distribution, and it presents lessons rather than editing them. No further
+development phases have been defined yet.

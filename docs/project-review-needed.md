@@ -22,27 +22,16 @@ review notes; everything that needs a decision is listed here.
 
 ## Use and adoption
 
-3. **Has the app been used for real recordings?** No published videos,
-   lessons beyond the sample, or other users are recorded. The documents
-   therefore describe intended benefits only. If you have recorded or
-   published lessons with it, that would be a verifiable result worth
-   adding, with a link if public.
+3. **Evidence of use (optional).** You have confirmed the app was used to
+   create NodalWire Academy videos. The number of videos, or a link to a
+   published one, would make this result concrete. Without them, the
+   documents state the use only.
 4. **Distribution.** The documents state that the app is not formally
    released and is ad-hoc signed. Confirm this is still true.
 
-## Disclosure
-
-5. **Security design in the public overview.** It describes the package
-   safety checks at a high level (unsafe paths, disguised file types,
-   oversized archives, SVG cleaning) without implementation details.
-   Confirm you are comfortable sharing that level.
-6. **Product and brand names.** The public overview names "NodalWire
-   Teaching Studio" and NodalWire. Confirm the product name is meant to be
-   public.
-
 ## Next steps
 
-7. **Future plans.** The repository defines no work after Phase 5, so the
+5. **Future plans.** The repository defines no work after Phase 5, so the
    documents say no further phases are defined. Add any plans you want to
    share (for example signing, Windows or Intel support, more content
    types).
@@ -63,7 +52,7 @@ recent-file names visible on screen are acceptable.
 
 ## Other observations
 
-8. **Stale architecture notes.** [architecture.md](architecture.md) still
+6. **Stale architecture notes.** [architecture.md](architecture.md) still
    says "No custom Rust commands yet" in its overview diagram and lists
    Phase 3 and 4 work as planned. The case study relies on the code and
    the current decisions instead. It was not changed, because it is outside
@@ -80,3 +69,8 @@ recent-file names visible on screen are acceptable.
   the holder if the rights belong to a NodalWire company instead.
 - **Repository details:** the GitHub description and topics were added,
   and the repository was renamed to `nodalwire-teaching-studio`.
+- **Use:** confirmed that the app has been used to create academic videos
+  for NodalWire Academy. The case study, public overview and summary now
+  say so.
+- **Public disclosure:** confirmed that the product name, NodalWire, its
+  use and the high-level security design may be shared publicly.

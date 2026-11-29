@@ -6,6 +6,19 @@ It is designed for recording training videos with OBS Studio.
 Lessons are prebuilt packages (`.nwlesson`) developed outside the app. The
 Studio loads a lesson and presents it. It does not edit lessons.
 
+**Who it is for:** built for NodalWire Academy, for presenters recording
+technical explainers and for authors who write lessons as text and SVG
+files in version control.
+
+**Why it matters:** each step is a complete, repeatable state on a fixed
+1920×1080 stage. Going back, jumping topics or replaying a step is always
+exact, and framing is identical in a window, in fullscreen and in a 1080p
+capture. Lesson packages are treated as untrusted and checked before
+anything is opened, and the app works fully offline.
+
+For the background, design decisions and test evidence, see the
+[project case study](docs/project-case-study.md).
+
 > **Status: v0.5 — MVP complete (Phases 1–5).** Opens `.nwlesson`
 > packages with SVG diagrams, step-based animation, images and video, with
 > annotation, fullscreen, themes, and the `nwlesson` authoring tool. Built
@@ -140,6 +153,10 @@ npx tauri icon src-tauri/app-icon.png    # writes src-tauri/icons/ (remove icons
 
 ## Documentation
 
+- [docs/project-case-study.md](docs/project-case-study.md): purpose,
+  decisions, architecture and verified status
+- [docs/public-project-overview.md](docs/public-project-overview.md):
+  standalone overview for sharing outside the repository
 - [docs/architecture.md](docs/architecture.md): structure and design decisions
 - [docs/lesson-package-spec.md](docs/lesson-package-spec.md): `.nwlesson`
   format (v1.0)
@@ -149,3 +166,8 @@ npx tauri icon src-tauri/app-icon.png    # writes src-tauri/icons/ (remove icons
 - [docs/testing.md](docs/testing.md): automated coverage and the manual checklist
 - [docs/keyboard-shortcuts.md](docs/keyboard-shortcuts.md)
 - [AGENTS.md](AGENTS.md): guidance for coding agents
+
+## License
+
+Proprietary, developed for NodalWire Academy. All rights reserved. See
+[LICENSE](LICENSE).

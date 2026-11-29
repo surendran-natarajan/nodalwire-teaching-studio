@@ -4,18 +4,20 @@
 
 ```text
 ┌──────────────────────── Tauri 2 shell (src-tauri) ────────────────────────┐
-│  One window "main". No custom Rust commands yet.                           │
+│  One window "main". Commands: open dialog, current and recent lessons,     │
+│  close lesson, window theme. None accepts a file path from the UI.         │
+│  package.rs (validate, extract) · session.rs · assets.rs (nwlesson://)     │
 │  Window permissions: set-fullscreen, is-fullscreen. A strict CSP is set.   │
 │ ┌──────────────────────── React UI (src) ────────────────────────────────┐ │
-│ │ lesson/validate ──► LessonManifest ──► App                             │ │
-│ │                                          │                             │ │
-│ │ navigation/keyboard ─► AppCommand ───────┤                             │ │
-│ │ navigation/navigation (pure reducer) ◄───┘  position = (topic, step)   │ │
-│ │                                                                        │ │
+│ │ Root ─► lesson/validate + prepareLesson ─► LessonManifest ─► App       │ │
+│ │                                                               │        │ │
+│ │ navigation/keyboard ─► AppCommand ────────────────────────────┤        │ │
+│ │ navigation/navigation (pure reducer) ◄────────────────────────┘        │ │
+│ │                                          position = (topic, step)      │ │
 │ │ TopicSidebar │ Stage (fixed 1920×1080, scaled and letterboxed)         │ │
-│ │              │   ├─ StepView  = f(topic, step)                         │ │
-│ │              │   ├─ (Phase 3: scene/SVG, media)                        │ │
-│ │              │   ├─ (Phase 4: annotation layer)                        │ │
+│ │              │   ├─ StepView = f(topic, step)                          │ │
+│ │              │   │    text · SceneView (SVG) · images · VideoView      │ │
+│ │              │   ├─ AnnotationLayer (stage coordinates)                │ │
 │ │              │   └─ Branding (bottom-right)                            │ │
 │ │              │ ControlBar (hidden in fullscreen)                       │ │
 │ └────────────────────────────────────────────────────────────────────────┘ │
@@ -32,17 +34,17 @@ replays earlier steps to reach a later one.
 
 - **Why:** backward navigation, topic jumps and replaying a step all become
   trivially correct. No accumulated state can drift.
-- **Consequence for Phase 3:** each animation is defined by a start state and
-  an end state belonging to the step. Navigating to a step (forward or
-  backward) resets to the start state and runs the animation, or snaps to the
-  end state. Which of the two happens is a Phase 3 decision.
+- **Consequence for animation:** each animation runs from the previous
+  step's state to this step's state. It plays only when advancing by one
+  step; every other navigation snaps to the step's state (see ADR-10).
 
 ### ADR-2: Fixed logical stage
 
 All content is laid out on a 1920×1080 logical canvas. The canvas is scaled
 uniformly with a CSS transform and letterboxed. The pure function
-`computeStageFit` does the maths, and `clientToStage` maps pointer
-coordinates back to the canvas, ready for the annotation layer.
+`computeStageFit` does the maths. `clientToStage` maps pointer coordinates
+back to the canvas, and the annotation layer uses `clientToStagePoint` for
+the same purpose (see ADR-13).
 
 - **Why:** pixel-identical framing in the window, in fullscreen and in an OBS
   capture at 1080p. Annotations stay aligned at any size.
@@ -51,8 +53,8 @@ coordinates back to the canvas, ready for the annotation layer.
 
 `→` on the last step does nothing; it does not move to the next topic.
 
-- **Why:** changing topic is a deliberate presenter action, and from Phase 4
-  it clears annotations. The control bar shows "↓ next topic" so the
+- **Why:** changing topic is a deliberate presenter action, and it clears
+  annotations. The control bar shows "↓ next topic" so the
   presenter is not left guessing.
 
 ### ADR-4: Hand-written validation, no schema library
@@ -86,10 +88,10 @@ On macOS the window's appearance and its background colour must both
 change. Changing only one leaves the title bar dark or grey; this was
 checked in the built app.
 
-- **Consequence for Phase 3:** lesson SVG scenes have to look right in both
-  themes. They should use theme-aware colours (for example
-  `currentColor`, or classes that the Studio styles) instead of fixed
-  dark-on-light colours. The specification will define this.
+- **Consequence for scenes:** lesson SVG scenes have to look right in both
+  themes. The package specification (§5, "Theme-aware colours") defines
+  classes that the Studio styles, and `currentColor` follows the theme's
+  text colour.
 
 ### ADR-8: Package handling split between Rust and TypeScript
 
@@ -105,7 +107,7 @@ checked in the built app.
      events: lesson-loading / lesson-loaded {manifest} / lesson-load-failed / lesson-closed
                 ▼
  TS    Root.tsx    ── parseLessonManifest(manifest) → App, or an error panel
-       <img>/<video> (Phase 3) ── nwlesson://localhost/<path> ── assets.rs
+       <img>/<video>/scenes ── nwlesson://localhost/<path> ── assets.rs
 ```
 
 - **Rust** does every file operation. The UI cannot read files, and it never
@@ -202,16 +204,11 @@ still works.
 
 - Lesson text is rendered as React text nodes. HTML in lesson text is never
   interpreted.
-- Only `heading`, `paragraph` and `bullets` blocks are accepted. Any other
-  block type (for example `html`) is rejected.
+- Only `heading`, `paragraph`, `bullets`, `scene`, `image` and `video`
+  blocks are accepted. Any other block type (for example `html`) is
+  rejected.
 - Tauri's CSP blocks remote scripts and remote connections. Images and media
   may come only from the app itself or from `nwlesson:`. The only Tauri
   permissions granted are window fullscreen and core events. The
   app-defined commands accept no file paths from the UI.
 - Package validation: see ADR-8 and the spec, §3.
-
-## Planned extension points
-
-| Phase | Where |
-| --- | --- |
-| 4 – annotation | `src/annotation/` canvas layer inside `Stage`, using `clientToStage` |

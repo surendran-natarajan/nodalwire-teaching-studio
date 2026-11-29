@@ -50,14 +50,6 @@ captures, using the sample lesson and the dark theme:
 Before using any of them publicly, check that file paths, user names and
 recent-file names visible on screen are acceptable.
 
-## Other observations
-
-6. **Stale architecture notes.** [architecture.md](architecture.md) still
-   says "No custom Rust commands yet" in its overview diagram and lists
-   Phase 3 and 4 work as planned. The case study relies on the code and
-   the current decisions instead. It was not changed, because it is outside
-   the scope of this documentation task.
-
 ## Resolved
 
 - **Purpose:** the app is built for NodalWire Academy. The documents now
@@ -74,3 +66,6 @@ recent-file names visible on screen are acceptable.
   say so.
 - **Public disclosure:** confirmed that the product name, NodalWire, its
   use and the high-level security design may be shared publicly.
+- **Architecture notes:** `architecture.md` was brought up to date with
+  the implementation (overview diagram, Rust commands, accepted block
+  types, completed phases).
